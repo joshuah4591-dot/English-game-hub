@@ -3,11 +3,240 @@ import { useEffect, useRef, useState } from 'react'
 import './App.css'
 
 // ==========================================
-// ENGLISH GAME HUB
-// SIX SNAKES & LADDERS GAMES
+// SHAPE LIBRARY
+// ==========================================
+
+const shapeLibrary = {
+  equilateral: {
+    name: 'Equilateral triangle',
+    category: 'Triangle',
+    points: '50,8 94,84.2102355 6,84.2102355'
+  },
+  isosceles: {
+    name: 'Isosceles triangle',
+    category: 'Triangle',
+    points: '50,5 80,92 20,92'
+  },
+  scalene: {
+    name: 'Scalene triangle',
+    category: 'Triangle',
+    points: '30,8 95,88 5,88'
+  },
+  right: {
+    name: 'Right-angled triangle',
+    category: 'Triangle',
+    points: '15,10 15,88 95,88'
+  },
+  acute: {
+    name: 'Acute-angled triangle',
+    category: 'Triangle',
+    points: '40,8 92,88 5,88'
+  },
+  obtuse: {
+    name: 'Obtuse-angled triangle',
+    category: 'Triangle',
+    points: '12,12 95,88 5,88'
+  },
+  square: {
+    name: 'Square',
+    category: 'Quadrilateral',
+    points: '15,15 85,15 85,85 15,85'
+  },
+  rectangle: {
+    name: 'Rectangle',
+    category: 'Quadrilateral',
+    points: '5,25 95,25 95,75 5,75'
+  },
+  rhombus: {
+    name: 'Rhombus',
+    category: 'Quadrilateral',
+    points: '50,5 85,50 50,95 15,50'
+  },
+  parallelogram: {
+    name: 'Parallelogram',
+    category: 'Quadrilateral',
+    points: '30,20 95,20 70,80 5,80'
+  },
+  trapezium: {
+    name: 'Trapezium',
+    category: 'Quadrilateral',
+    points: '28,20 72,20 95,80 5,80'
+  },
+  kite: {
+    name: 'Kite',
+    category: 'Quadrilateral',
+    points: '50,5 85,35 50,95 15,35'
+  },
+  irregular: {
+    name: 'Irregular quadrilateral',
+    category: 'Quadrilateral',
+    points: '15,12 85,25 72,92 5,65'
+  },
+  circle: {
+    name: 'Circle',
+    category: 'Circle'
+  },
+  ellipse: {
+    name: 'Ellipse',
+    category: 'Ellipse'
+  }
+}
+
+const shapeColors = [
+  '#60a5fa',
+  '#4ade80',
+  '#fbbf24',
+  '#f472b6',
+  '#a78bfa',
+  '#fb923c',
+  '#2dd4bf',
+  '#f87171'
+]
+
+// ==========================================
+// SHAPE DRAWING COMPONENT
+// ==========================================
+
+function ShapePicture({ item, large = false }) {
+  if (!item) return null
+
+  const shape = shapeLibrary[item.type]
+
+  const common = {
+    fill: item.color,
+    stroke: '#334155',
+    strokeWidth: 2.5,
+    strokeLinejoin: 'round'
+  }
+
+  return (
+    <svg
+      viewBox="-18 -18 136 136"
+      style={{
+        width: large ? '210px' : '100%',
+        height: large ? '175px' : '100%',
+        maxWidth: '100%',
+        display: 'block',
+        margin: 'auto',
+        pointerEvents: 'none'
+      }}
+      aria-hidden="true"
+    >
+      <g transform={`rotate(${item.rotation} 50 50)`}>
+        {item.type === 'circle' ? (
+          <circle
+            cx="50"
+            cy="50"
+            r="39"
+            {...common}
+          />
+        ) : item.type === 'ellipse' ? (
+          <ellipse
+            cx="50"
+            cy="50"
+            rx="45"
+            ry="25"
+            {...common}
+          />
+        ) : (
+          <polygon
+            points={shape.points}
+            {...common}
+          />
+        )}
+
+        {item.mode === 'triangles' &&
+          item.type === 'right' && (
+            <path
+              d="M15 75 H28 V88"
+              fill="none"
+              stroke="#334155"
+              strokeWidth="2"
+            />
+          )}
+
+        {item.mode === 'triangles' &&
+          item.type === 'equilateral' && (
+            <path
+              d="M23 43 L33 49 M67 49 L77 43 M50 78 V90"
+              stroke="#334155"
+              strokeWidth="2.5"
+              fill="none"
+            />
+          )}
+
+        {item.mode === 'triangles' &&
+          item.type === 'isosceles' && (
+            <path
+              d="M29 46 L41 50 M59 50 L71 46"
+              stroke="#334155"
+              strokeWidth="2.5"
+              fill="none"
+            />
+          )}
+      </g>
+    </svg>
+  )
+}
+
+// ==========================================
+// CREATE SHAPE GAMES
+// ==========================================
+
+function makeShapeGame(title, subtitle, mode, sequence) {
+  const rotations = [
+    0, 25, 90, 180, 45,
+    135, 270, 15, 60, 210
+  ]
+
+  const shapes = sequence.map((type, index) => {
+    let prompt = 'What type of shape is this?'
+
+    if (mode === 'quadrilaterals') {
+      prompt = 'Name the most specific type of quadrilateral.'
+    }
+
+    if (mode === 'triangles') {
+      prompt = ['equilateral', 'isosceles', 'scalene']
+        .includes(type)
+        ? 'Name the triangle by its sides.'
+        : 'Name the triangle by its angles.'
+    }
+
+    return {
+      type,
+      mode,
+      color: shapeColors[index % shapeColors.length],
+      rotation: rotations[index % rotations.length],
+      prompt
+    }
+  })
+
+  return {
+    title,
+    subtitle,
+    question: 'Identify the shape!',
+    shapes,
+    words: shapes.map(() => 'Shape'),
+    sentences: shapes.map(item => item.prompt),
+    answers: shapes.map(item =>
+      mode === 'basic'
+        ? shapeLibrary[item.type].category
+        : shapeLibrary[item.type].name
+    )
+  }
+}
+
+// ==========================================
+// ALL NINE GAME TOPICS
 // ==========================================
 
 const gameTopics = {
+
+  // ========================================
+  // GAME 1: PAST TENSE
+  // ========================================
+
   pastTense: {
     title: 'Past Tense',
     subtitle: 'Say the past tense!',
@@ -29,6 +258,10 @@ const gameTopics = {
       'brought', 'began'
     ]
   },
+
+  // ========================================
+  // GAME 2: OPPOSITE ADJECTIVES
+  // ========================================
 
   opposites: {
     title: 'Opposite Adjectives',
@@ -53,6 +286,10 @@ const gameTopics = {
       'boring', 'selfish'
     ]
   },
+
+  // ========================================
+  // GAME 3: GERUNDS AND INFINITIVES
+  // ========================================
 
   gerundsInfinitives: {
     title: 'Gerunds & Infinitives',
@@ -111,6 +348,10 @@ const gameTopics = {
     ]
   },
 
+  // ========================================
+  // GAME 4: FEELINGS AND EMOTIONS
+  // ========================================
+
   feelings: {
     title: 'Feelings & Emotions',
     subtitle: 'Guess the emotion!',
@@ -165,6 +406,10 @@ const gameTopics = {
       'amazed', 'relieved'
     ]
   },
+
+  // ========================================
+  // GAME 5: ORDINAL NUMBERS
+  // ========================================
 
   ordinalNumbers: {
     title: 'Ordinal Numbers',
@@ -224,7 +469,7 @@ const gameTopics = {
   },
 
   // ========================================
-  // NEW GAME: DIVISION FACTS
+  // GAME 6: DIVISION FACTS
   // ========================================
 
   divisionFacts: {
@@ -250,11 +495,150 @@ const gameTopics = {
       '8', '8', '9', '7', '4', '3',
       '10', '10', '7', '6', '4', '8'
     ]
-  }
+  },
+
+  // ========================================
+  // GAME 7: BASIC 2D SHAPES - GRADE 1
+  //
+  // ALL FOUR-SIDED SHAPES ARE ANSWERED
+  // AS QUADRILATERAL.
+  // ========================================
+
+  basicShapes: makeShapeGame(
+    'Basic 2D Shapes',
+    'Identify the four types of shapes!',
+    'basic',
+    [
+      'circle',
+      'square',
+      'equilateral',
+      'ellipse',
+      'rectangle',
+      'isosceles',
+      'rhombus',
+      'circle',
+      'scalene',
+      'trapezium',
+
+      'ellipse',
+      'right',
+      'kite',
+      'parallelogram',
+      'circle',
+      'irregular',
+      'acute',
+      'ellipse',
+      'obtuse',
+      'rectangle',
+
+      'square',
+      'equilateral',
+      'circle',
+      'ellipse',
+      'rhombus',
+      'scalene',
+      'kite',
+      'circle',
+      'trapezium',
+      'ellipse'
+    ]
+  ),
+
+  // ========================================
+  // GAME 8: TYPES OF QUADRILATERALS
+  // ========================================
+
+  quadrilaterals: makeShapeGame(
+    'Types of Quadrilaterals',
+    'Name the quadrilateral!',
+    'quadrilaterals',
+    [
+      'square',
+      'rectangle',
+      'rhombus',
+      'parallelogram',
+      'trapezium',
+      'kite',
+
+      'rectangle',
+      'kite',
+      'square',
+      'trapezium',
+      'rhombus',
+      'parallelogram',
+
+      'trapezium',
+      'square',
+      'kite',
+      'rhombus',
+      'rectangle',
+      'parallelogram',
+
+      'rhombus',
+      'trapezium',
+      'rectangle',
+      'kite',
+      'parallelogram',
+      'square',
+
+      'kite',
+      'rhombus',
+      'parallelogram',
+      'square',
+      'trapezium',
+      'rectangle'
+    ]
+  ),
+
+  // ========================================
+  // GAME 9: TYPES OF TRIANGLES
+  // ========================================
+
+  triangles: makeShapeGame(
+    'Types of Triangles',
+    'Classify triangles by sides and angles!',
+    'triangles',
+    [
+      'equilateral',
+      'isosceles',
+      'scalene',
+      'right',
+      'acute',
+      'obtuse',
+
+      'isosceles',
+      'right',
+      'equilateral',
+      'obtuse',
+      'scalene',
+      'acute',
+
+      'right',
+      'scalene',
+      'obtuse',
+      'equilateral',
+      'acute',
+      'isosceles',
+
+      'acute',
+      'equilateral',
+      'right',
+      'scalene',
+      'isosceles',
+      'obtuse',
+
+      'scalene',
+      'acute',
+      'isosceles',
+      'obtuse',
+      'equilateral',
+      'right'
+    ]
+  )
 }
 
 // ==========================================
-// SETTINGS
+// GAME SETTINGS
 // ==========================================
 
 const STEP_TIME = 550
@@ -263,9 +647,21 @@ const SPECIAL_TIME = 1100
 const TRAP_SQUARE = 24
 
 const makeTeams = () => [
-  { name: 'Team 1', emoji: '🔴', position: 0 },
-  { name: 'Team 2', emoji: '🔵', position: 0 }
+  {
+    name: 'Team 1',
+    emoji: '🔴',
+    position: 0
+  },
+  {
+    name: 'Team 2',
+    emoji: '🔵',
+    position: 0
+  }
 ]
+
+// ==========================================
+// SNAKES AND LADDERS POSITIONS
+// ==========================================
 
 const connections = [
   { type: 'ladder', from: 5, to: 12 },
@@ -305,23 +701,33 @@ const connections = [
     height: 175,
     angle: -25
   },
-  { type: 'trap', from: TRAP_SQUARE, to: 0 }
+
+  {
+    type: 'trap',
+    from: TRAP_SQUARE,
+    to: 0
+  }
 ]
 
 const connectionAt = Object.fromEntries(
   connections.map(item => [item.from, item])
 )
 
-const boardRows = Array.from({ length: 5 }, (_, index) => {
-  const row = 4 - index
+const boardRows = Array.from(
+  { length: 5 },
+  (_, index) => {
+    const row = 4 - index
 
-  const numbers = Array.from(
-    { length: 6 },
-    (_, col) => row * 6 + col + 1
-  )
+    const numbers = Array.from(
+      { length: 6 },
+      (_, col) => row * 6 + col + 1
+    )
 
-  return row % 2 === 0 ? numbers : numbers.reverse()
-})
+    return row % 2 === 0
+      ? numbers
+      : numbers.reverse()
+  }
+)
 
 // ==========================================
 // BOARD COORDINATES
@@ -329,12 +735,19 @@ const boardRows = Array.from({ length: 5 }, (_, index) => {
 
 function centerOf(number) {
   if (number === 0) {
-    return { x: 50, y: 550 }
+    return {
+      x: 50,
+      y: 550
+    }
   }
 
   const row = Math.floor((number - 1) / 6)
   const place = (number - 1) % 6
-  const column = row % 2 === 0 ? place : 5 - place
+
+  const column =
+    row % 2 === 0
+      ? place
+      : 5 - place
 
   return {
     x: column * 100 + 50,
@@ -372,11 +785,13 @@ function BoardArt() {
 
           const dx = b.x - a.x
           const dy = b.y - a.y
+
           const len = Math.hypot(dx, dy)
           const px = -dy / len
           const py = dx / len
 
           const railWidth = 8
+
           const stepCount = Math.max(
             3,
             Math.floor(len / 25)
@@ -413,7 +828,8 @@ function BoardArt() {
               {Array.from(
                 { length: stepCount },
                 (_, i) => {
-                  const t = (i + 1) / (stepCount + 1)
+                  const t =
+                    (i + 1) / (stepCount + 1)
 
                   return (
                     <line
@@ -468,12 +884,36 @@ function Dice3D({ value, rolling }) {
   }
 
   const faces = [
-    { number: 1, side: 'front', dots: [4] },
-    { number: 6, side: 'back', dots: [0, 2, 3, 5, 6, 8] },
-    { number: 3, side: 'right', dots: [0, 4, 8] },
-    { number: 4, side: 'left', dots: [0, 2, 6, 8] },
-    { number: 2, side: 'top', dots: [0, 8] },
-    { number: 5, side: 'bottom', dots: [0, 2, 4, 6, 8] }
+    {
+      number: 1,
+      side: 'front',
+      dots: [4]
+    },
+    {
+      number: 6,
+      side: 'back',
+      dots: [0, 2, 3, 5, 6, 8]
+    },
+    {
+      number: 3,
+      side: 'right',
+      dots: [0, 4, 8]
+    },
+    {
+      number: 4,
+      side: 'left',
+      dots: [0, 2, 6, 8]
+    },
+    {
+      number: 2,
+      side: 'top',
+      dots: [0, 8]
+    },
+    {
+      number: 5,
+      side: 'bottom',
+      dots: [0, 2, 4, 6, 8]
+    }
   ]
 
   return (
@@ -494,16 +934,19 @@ function Dice3D({ value, rolling }) {
             className={`real-dice-face dice-${face.side}`}
           >
             <div className="dice-pips">
-              {Array.from({ length: 9 }, (_, index) => (
-                <span
-                  key={index}
-                  className={
-                    face.dots.includes(index)
-                      ? 'dice-pip'
-                      : 'dice-pip empty'
-                  }
-                />
-              ))}
+              {Array.from(
+                { length: 9 },
+                (_, index) => (
+                  <span
+                    key={index}
+                    className={
+                      face.dots.includes(index)
+                        ? 'dice-pip'
+                        : 'dice-pip empty'
+                    }
+                  />
+                )
+              )}
             </div>
           </div>
         ))}
@@ -541,32 +984,44 @@ function AnswerCelebration({
       aria-label="Answer reveal"
     >
       <div className="celebration-card">
-        <div className="confetti-container" aria-hidden="true">
-          {Array.from({ length: 35 }, (_, i) => (
-            <span
-              key={i}
-              className="confetti-piece"
-              style={{
-                left: `${(i * 37) % 100}%`,
-                animationDelay: `${(i % 10) * -0.22}s`,
-                animationDuration: `${
-                  2 + (i % 5) * 0.25
-                }s`,
-                backgroundColor: colors[i % colors.length]
-              }}
-            />
-          ))}
+        <div
+          className="confetti-container"
+          aria-hidden="true"
+        >
+          {Array.from(
+            { length: 35 },
+            (_, i) => (
+              <span
+                key={i}
+                className="confetti-piece"
+                style={{
+                  left: `${(i * 37) % 100}%`,
+                  animationDelay: `${
+                    (i % 10) * -0.22
+                  }s`,
+                  animationDuration: `${
+                    2 + (i % 5) * 0.25
+                  }s`,
+                  backgroundColor:
+                    colors[i % colors.length]
+                }}
+              />
+            )
+          )}
         </div>
 
         <div className="celebration-star star-one">
           ⭐
         </div>
+
         <div className="celebration-star star-two">
           ✨
         </div>
+
         <div className="celebration-star star-three">
           🌟
         </div>
+
         <div className="celebration-star star-four">
           ⭐
         </div>
@@ -580,7 +1035,14 @@ function AnswerCelebration({
         </div>
 
         <div className="celebration-original">
-          {prompt}
+          {topic.shapes ? (
+            <ShapePicture
+              item={topic.shapes[question - 1]}
+              large
+            />
+          ) : (
+            prompt
+          )}
         </div>
 
         <div className="celebration-arrow">
@@ -625,12 +1087,16 @@ function TrapPopup({ teamName, onContinue }) {
       aria-label="Back to start trap"
     >
       <div className="trap-card">
-        <div className="trap-skull">💀</div>
+        <div className="trap-skull">
+          💀
+        </div>
 
         <h2>OH NO!</h2>
         <h3>BACK TO START!</h3>
 
-        <p>{teamName} landed on the trap!</p>
+        <p>
+          {teamName} landed on the trap!
+        </p>
 
         <div className="trap-arrow">
           24 ⟶ 🏁 START
@@ -653,7 +1119,9 @@ function TrapPopup({ teamName, onContinue }) {
 
 export default function App() {
   const [page, setPage] = useState('home')
-  const [gameType, setGameType] = useState('pastTense')
+
+  const [gameType, setGameType] =
+    useState('pastTense')
 
   const topic = gameTopics[gameType]
 
@@ -663,26 +1131,28 @@ export default function App() {
   const [rolling, setRolling] = useState(false)
   const [moving, setMoving] = useState(false)
   const [question, setQuestion] = useState(null)
-  const [answerPopup, setAnswerPopup] = useState(false)
-  const [trapPopup, setTrapPopup] = useState(false)
-  const [boardShaking, setBoardShaking] = useState(false)
+
+  const [answerPopup, setAnswerPopup] =
+    useState(false)
+
+  const [trapPopup, setTrapPopup] =
+    useState(false)
+
+  const [boardShaking, setBoardShaking] =
+    useState(false)
+
   const [winner, setWinner] = useState(null)
 
   const [message, setMessage] = useState(
     'Team 1, roll the dice to begin!'
   )
 
-  // Remember the square before rolling.
   const turnStart = useRef(0)
-
-  // Prevent extra clicks during animations.
   const actionLocked = useRef(false)
-
-  // Store timers so restart cancels animations.
   const timers = useRef([])
 
-  // Movement mode controls transition duration.
-  const [movementMode, setMovementMode] = useState('normal')
+  const [movementMode, setMovementMode] =
+    useState('normal')
 
   const busy =
     rolling ||
@@ -695,7 +1165,9 @@ export default function App() {
 
   function schedule(fn, ms) {
     const id = setTimeout(fn, ms)
+
     timers.current.push(id)
+
     return id
   }
 
@@ -710,9 +1182,9 @@ export default function App() {
     }
   }, [])
 
-  // ==========================================
-  // RESET
-  // ==========================================
+  // ========================================
+  // RESET GAME
+  // ========================================
 
   function resetGame() {
     cancelTimers()
@@ -753,27 +1225,27 @@ export default function App() {
     )
   }
 
-  // ==========================================
+  // ========================================
   // UPDATE PLAYER POSITION
-  //
-  // This uses the original working system:
-  // team.position controls explorer location.
-  // ==========================================
+  // ========================================
 
   function updatePlayer(player, square) {
     setTeams(prev =>
       prev.map((team, i) =>
         i === player
-          ? { ...team, position: square }
+          ? {
+              ...team,
+              position: square
+            }
           : team
       )
     )
   }
 
-  // ==========================================
+  // ========================================
   // NORMAL DICE MOVEMENT
   // ONE SQUARE AT A TIME
-  // ==========================================
+  // ========================================
 
   function moveTeam(from, to, onComplete) {
     const player = turn
@@ -784,14 +1256,17 @@ export default function App() {
     }
 
     setMoving(true)
+
     actionLocked.current = true
+
     setMovementMode('normal')
 
     const direction = to > from ? 1 : -1
     const steps = Math.abs(to - from)
 
     for (let step = 1; step <= steps; step++) {
-      const square = from + step * direction
+      const square =
+        from + step * direction
 
       schedule(() => {
         updatePlayer(player, square)
@@ -806,36 +1281,25 @@ export default function App() {
     }
   }
 
-  // ==========================================
-  // SNAKE / LADDER MOVEMENT
+  // ========================================
+  // SNAKE AND LADDER MOVEMENT
   //
-  // RESTORED FROM THE WORKING VERSION.
-  //
-  // ONE position update.
-  // CSS animates directly to destination.
-  //
-  // No visualPositions.
-  // No frame-by-frame movement.
-  // No square-by-square counting.
-  // ==========================================
+  // KEEP ORIGINAL WORKING MOVEMENT
+  // ========================================
 
   function moveSpecial(from, to, onComplete) {
     const player = turn
 
     setMoving(true)
+
     actionLocked.current = true
 
-    // First, activate the special transition.
     setMovementMode('special')
 
-    // Give the browser a moment to apply
-    // the longer transition.
     schedule(() => {
-      // ONE update directly to the destination.
       updatePlayer(player, to)
     }, 60)
 
-    // Wait until sliding/climbing is complete.
     schedule(() => {
       setMoving(false)
       setMovementMode('normal')
@@ -843,9 +1307,9 @@ export default function App() {
     }, SPECIAL_TIME + 100)
   }
 
-  // ==========================================
+  // ========================================
   // ROLL DICE
-  // ==========================================
+  // ========================================
 
   function rollDice() {
     if (busy) return
@@ -853,13 +1317,13 @@ export default function App() {
     actionLocked.current = true
 
     const current = teams[turn].position
-    const result = Math.floor(Math.random() * 6) + 1
-    const destination = Math.min(
-      30,
-      current + result
-    )
 
-    // Save the starting square.
+    const result =
+      Math.floor(Math.random() * 6) + 1
+
+    const destination =
+      Math.min(30, current + result)
+
     turnStart.current = current
 
     setDice(result)
@@ -898,9 +1362,9 @@ export default function App() {
     }, ROLL_TIME)
   }
 
-  // ==========================================
+  // ========================================
   // NEXT TURN
-  // ==========================================
+  // ========================================
 
   function nextTurn(feedback, destination) {
     if (destination === 30) {
@@ -911,14 +1375,18 @@ export default function App() {
       )
 
       setMoving(false)
+
       actionLocked.current = false
+
       return
     }
 
-    const next = (turn + 1) % teams.length
+    const next =
+      (turn + 1) % teams.length
 
     setTurn(next)
     setMoving(false)
+
     actionLocked.current = false
 
     setMessage(
@@ -926,9 +1394,9 @@ export default function App() {
     )
   }
 
-  // ==========================================
+  // ========================================
   // ANSWER HANDLING
-  // ==========================================
+  // ========================================
 
   function finishTurn(correct) {
     if (
@@ -947,15 +1415,11 @@ export default function App() {
     setQuestion(null)
     setAnswerPopup(false)
 
-    // ----------------------------------------
     // INCORRECT ANSWER
-    //
-    // Return to the square occupied
-    // BEFORE rolling the dice.
-    // ----------------------------------------
 
     if (!correct) {
-      const answer = topic.answers[square - 1]
+      const answer =
+        topic.answers[square - 1]
 
       setMessage(
         `❌ Incorrect! The answer is "${answer}". ` +
@@ -972,13 +1436,12 @@ export default function App() {
       return
     }
 
-    // ----------------------------------------
     // CORRECT ANSWER
-    // ----------------------------------------
 
     const feedback = 'Great answer!'
 
-    // Square 24 trap.
+    // BACK TO START TRAP
+
     if (special?.type === 'trap') {
       actionLocked.current = true
 
@@ -993,11 +1456,7 @@ export default function App() {
       return
     }
 
-    // ----------------------------------------
     // SNAKES AND LADDERS
-    //
-    // THIS USES THE ORIGINAL MOVEMENT.
-    // ----------------------------------------
 
     if (
       special?.type === 'snake' ||
@@ -1012,33 +1471,35 @@ export default function App() {
 
       setMessage(specialMessage)
 
-      moveSpecial(square, destination, () => {
-        nextTurn(
-          `${feedback} ${specialMessage}`,
-          destination
-        )
-      })
+      moveSpecial(
+        square,
+        destination,
+        () => {
+          nextTurn(
+            `${feedback} ${specialMessage}`,
+            destination
+          )
+        }
+      )
 
       return
     }
 
-    // Normal correct answer.
     nextTurn(feedback, square)
   }
 
-  // ==========================================
+  // ========================================
   // BACK TO START TRAP
-  // ==========================================
+  // ========================================
 
   function activateTrap() {
     if (!trapPopup) return
 
     setTrapPopup(false)
     setMoving(true)
+
     actionLocked.current = true
 
-    // The trap sends the player straight
-    // back to the starting position.
     setMovementMode('special')
 
     schedule(() => {
@@ -1056,9 +1517,9 @@ export default function App() {
     }, SPECIAL_TIME + 100)
   }
 
-  // ==========================================
-  // HOME PAGE
-  // ==========================================
+  // ========================================
+  // WEBSITE
+  // ========================================
 
   return (
     <div className="app">
@@ -1070,12 +1531,19 @@ export default function App() {
             </div>
 
             <div className="nav-links">
-              <a href="#games">Games</a>
-              <a href="#membership">Membership</a>
+              <a href="#games">
+                Games
+              </a>
+
+              <a href="#membership">
+                Membership
+              </a>
 
               <button
                 className="signup-button"
-                onClick={() => startGame('pastTense')}
+                onClick={() =>
+                  startGame('pastTense')
+                }
               >
                 Play now
               </button>
@@ -1116,7 +1584,10 @@ export default function App() {
               <span>🐍</span>
               <span>🎲</span>
               <span>🪜</span>
-              <strong>Ready to play?</strong>
+
+              <strong>
+                Ready to play?
+              </strong>
             </div>
           </section>
 
@@ -1130,7 +1601,9 @@ export default function App() {
                   CHOOSE AN ADVENTURE
                 </span>
 
-                <h2>Classroom Games</h2>
+                <h2>
+                  Classroom Games
+                </h2>
               </div>
 
               <span className="free-label">
@@ -1139,6 +1612,9 @@ export default function App() {
             </div>
 
             <div className="game-grid">
+
+              {/* GAME 1: PAST TENSE */}
+
               <article className="game-card">
                 <div className="game-icon">
                   🐍🪜
@@ -1158,11 +1634,15 @@ export default function App() {
 
                 <button
                   className="play-button"
-                  onClick={() => startGame('pastTense')}
+                  onClick={() =>
+                    startGame('pastTense')
+                  }
                 >
                   Play now →
                 </button>
               </article>
+
+              {/* GAME 2: OPPOSITES */}
 
               <article className="game-card">
                 <div className="game-icon">
@@ -1184,11 +1664,15 @@ export default function App() {
 
                 <button
                   className="play-button"
-                  onClick={() => startGame('opposites')}
+                  onClick={() =>
+                    startGame('opposites')
+                  }
                 >
                   Play now →
                 </button>
               </article>
+
+              {/* GAME 3: GERUNDS AND INFINITIVES */}
 
               <article className="game-card">
                 <div className="game-icon">
@@ -1217,6 +1701,8 @@ export default function App() {
                 </button>
               </article>
 
+              {/* GAME 4: FEELINGS */}
+
               <article className="game-card">
                 <div className="game-icon">
                   😊😢😡
@@ -1236,11 +1722,15 @@ export default function App() {
 
                 <button
                   className="play-button"
-                  onClick={() => startGame('feelings')}
+                  onClick={() =>
+                    startGame('feelings')
+                  }
                 >
                   Play now →
                 </button>
               </article>
+
+              {/* GAME 5: ORDINAL NUMBERS */}
 
               <article className="game-card">
                 <div className="game-icon">
@@ -1255,8 +1745,9 @@ export default function App() {
                 <h4>Ordinal Numbers</h4>
 
                 <p>
-                  Practise ordinal numbers from 1st to 10th!
-                  Read, spell and find the correct positions.
+                  Practise ordinal numbers from
+                  1st to 10th! Read, spell and
+                  find the correct positions.
                 </p>
 
                 <button
@@ -1269,7 +1760,7 @@ export default function App() {
                 </button>
               </article>
 
-              {/* NEW SIXTH GAME */}
+              {/* GAME 6: DIVISION FACTS */}
 
               <article className="game-card">
                 <div className="game-icon">
@@ -1284,8 +1775,9 @@ export default function App() {
                 <h4>Division Facts</h4>
 
                 <p>
-                  Practise division facts from the 2 to 10
-                  times tables. Solve 30 division challenges!
+                  Practise division facts from
+                  the 2 to 10 times tables.
+                  Solve 30 division challenges!
                 </p>
 
                 <button
@@ -1297,6 +1789,100 @@ export default function App() {
                   Play now →
                 </button>
               </article>
+
+              {/* GAME 7: BASIC 2D SHAPES */}
+
+              <article className="game-card">
+                <div className="game-icon">
+                  🔺🟦🟡
+                </div>
+
+                <span className="game-category">
+                  MATHEMATICS • GRADE 1
+                </span>
+
+                <h3>Snakes & Ladders</h3>
+                <h4>Basic 2D Shapes</h4>
+
+                <p>
+                  Identify triangles,
+                  quadrilaterals, circles
+                  and ellipses in different
+                  colours and orientations!
+                </p>
+
+                <button
+                  className="play-button"
+                  onClick={() =>
+                    startGame('basicShapes')
+                  }
+                >
+                  Play now →
+                </button>
+              </article>
+
+              {/* GAME 8: QUADRILATERALS */}
+
+              <article className="game-card">
+                <div className="game-icon">
+                  🟦🔶
+                </div>
+
+                <span className="game-category">
+                  MATHEMATICS
+                </span>
+
+                <h3>Snakes & Ladders</h3>
+                <h4>Types of Quadrilaterals</h4>
+
+                <p>
+                  Identify squares, rectangles,
+                  rhombuses, parallelograms,
+                  trapeziums and kites!
+                </p>
+
+                <button
+                  className="play-button"
+                  onClick={() =>
+                    startGame('quadrilaterals')
+                  }
+                >
+                  Play now →
+                </button>
+              </article>
+
+              {/* GAME 9: TRIANGLES */}
+
+              <article className="game-card">
+                <div className="game-icon">
+                  🔺📐
+                </div>
+
+                <span className="game-category">
+                  MATHEMATICS
+                </span>
+
+                <h3>Snakes & Ladders</h3>
+                <h4>Types of Triangles</h4>
+
+                <p>
+                  Identify equilateral, isosceles,
+                  scalene, right-angled,
+                  acute-angled and
+                  obtuse-angled triangles!
+                </p>
+
+                <button
+                  className="play-button"
+                  onClick={() =>
+                    startGame('triangles')
+                  }
+                >
+                  Play now →
+                </button>
+              </article>
+
+              {/* FUTURE GAMES */}
 
               <article className="game-card">
                 <div className="game-icon">
@@ -1322,7 +1908,8 @@ export default function App() {
                 <h3>English Race</h3>
 
                 <p>
-                  Race your classmates to the finish line.
+                  Race your classmates to
+                  the finish line.
                 </p>
 
                 <span className="coming-soon">
@@ -1355,7 +1942,9 @@ export default function App() {
             </div>
 
             <div>
-              <h2>Make the game your own!</h2>
+              <h2>
+                Make the game your own!
+              </h2>
 
               <p>
                 Custom classroom games are on the way.
@@ -1383,11 +1972,13 @@ export default function App() {
               </div>
 
               <div>
-                <h3>👑 Premium — coming later</h3>
+                <h3>
+                  👑 Premium — coming later
+                </h3>
 
                 <p>
-                  More custom games, editing and
-                  saved activities.
+                  More custom games, editing
+                  and saved activities.
                 </p>
               </div>
             </div>
@@ -1404,9 +1995,10 @@ export default function App() {
           </footer>
         </>
       ) : (
-        // ======================================
+
+        // ====================================
         // GAME PAGE
-        // ======================================
+        // ====================================
 
         <main className="game-page">
           <div className="jungle-leaf leaf-left">
@@ -1437,7 +2029,9 @@ export default function App() {
                 🐍 Snakes & Ladders 🪜
               </h1>
 
-              <h2>{topic.title}</h2>
+              <h2>
+                {topic.title}
+              </h2>
 
               <p>
                 Roll the dice • Move your team •{' '}
@@ -1447,7 +2041,8 @@ export default function App() {
           </div>
 
           <div className="game-layout">
-            {/* BOARD */}
+
+            {/* GAME BOARD */}
 
             <section className="board-shell">
               <div className="board-banner">
@@ -1462,7 +2057,9 @@ export default function App() {
 
               <div
                 className={`board ${
-                  boardShaking ? 'trap-shaking' : ''
+                  boardShaking
+                    ? 'trap-shaking'
+                    : ''
                 } ${
                   gameType === 'feelings'
                     ? 'feelings-board'
@@ -1497,7 +2094,27 @@ export default function App() {
                             BACK TO START!
                           </strong>
                         </div>
+                      ) : topic.shapes ? (
+
+                        // DRAW SHAPES FOR THE
+                        // THREE NEW GEOMETRY GAMES
+
+                        <div
+                          style={{
+                            width: '76%',
+                            height: '76%',
+                            minHeight: 0
+                          }}
+                        >
+                          <ShapePicture
+                            item={topic.shapes[number - 1]}
+                          />
+                        </div>
                       ) : (
+
+                        // ORIGINAL WORDS, NUMBERS
+                        // AND EMOJIS
+
                         <strong
                           className={
                             gameType === 'feelings'
@@ -1520,24 +2137,20 @@ export default function App() {
 
                 <BoardArt />
 
-                {/* =================================
-                    EXPLORERS
+                {/* =============================
+                    EXPLORER MOVEMENT
 
                     ORIGINAL WORKING POSITIONING
-
-                    The explorer's position comes
-                    directly from team.position.
-
-                    Special movement changes this
-                    position ONCE, so the explorer
-                    slides directly between squares.
-                ================================= */}
+                    ============================= */}
 
                 <div className="explorer-layer">
                   {teams.map((team, i) => {
                     const pos =
                       team.position === 0
-                        ? { x: 50, y: 550 }
+                        ? {
+                            x: 50,
+                            y: 550
+                          }
                         : centerOf(team.position)
 
                     return (
@@ -1548,9 +2161,6 @@ export default function App() {
                           left: `${pos.x / 6}%`,
                           top: `${pos.y / 5}%`,
 
-                          // Explicit transition
-                          // prevents old CSS rules
-                          // from overriding movement.
                           transition:
                             movementMode === 'special'
                               ? `left ${SPECIAL_TIME}ms ease-in-out, top ${SPECIAL_TIME}ms ease-in-out`
@@ -1569,14 +2179,18 @@ export default function App() {
 
               <div className="board-footer">
                 🐍 Slide down the snakes
+
                 <span> • </span>
+
                 🪜 Climb up the ladders
+
                 <span> • </span>
+
                 💀 Avoid square 24!
               </div>
             </section>
 
-            {/* CONTROLS */}
+            {/* GAME CONTROLS */}
 
             <aside className="game-controls">
               <section className="turn-panel">
@@ -1584,7 +2198,9 @@ export default function App() {
                   ⭐ WHO'S PLAYING?
                 </span>
 
-                <h2>Current Turn</h2>
+                <h2>
+                  Current Turn
+                </h2>
 
                 <div className="active-team">
                   {teams[turn].emoji}{' '}
@@ -1595,7 +2211,9 @@ export default function App() {
                   {teams.map((team, i) => (
                     <div
                       className={`team-pill ${
-                        i === turn ? 'selected' : ''
+                        i === turn
+                          ? 'selected'
+                          : ''
                       }`}
                       key={i}
                     >
@@ -1610,6 +2228,8 @@ export default function App() {
                   ))}
                 </div>
               </section>
+
+              {/* DICE PANEL */}
 
               <section className="dice-panel">
                 <span className="panel-eyebrow">
@@ -1640,15 +2260,23 @@ export default function App() {
                 </button>
               </section>
 
+              {/* MESSAGE PANEL */}
+
               <section className="message-panel">
                 💬 {message}
               </section>
 
-              {/* ENGLISH QUESTION */}
+              {/* QUESTION PANEL */}
 
               <section className="question-panel">
                 <span className="panel-eyebrow">
-                  ✨ ENGLISH CHALLENGE
+                  ✨ {
+                    topic.shapes ||
+                    gameType === 'divisionFacts' ||
+                    gameType === 'ordinalNumbers'
+                      ? 'MATHS CHALLENGE'
+                      : 'ENGLISH CHALLENGE'
+                  }
                 </span>
 
                 {question !== null ? (
@@ -1658,9 +2286,31 @@ export default function App() {
                     </p>
 
                     <div className="challenge-word">
-                      {topic.sentences
-                        ? topic.sentences[question - 1]
-                        : topic.words[question - 1]}
+                      {topic.shapes ? (
+                        <>
+                          <ShapePicture
+                            item={topic.shapes[question - 1]}
+                            large
+                          />
+
+                          <div
+                            style={{
+                              fontSize: '20px',
+                              marginTop: '8px'
+                            }}
+                          >
+                            {
+                              topic.shapes[
+                                question - 1
+                              ].prompt
+                            }
+                          </div>
+                        </>
+                      ) : topic.sentences ? (
+                        topic.sentences[question - 1]
+                      ) : (
+                        topic.words[question - 1]
+                      )}
                     </div>
 
                     {gameType === 'feelings' && (
@@ -1711,6 +2361,8 @@ export default function App() {
                 )}
               </section>
 
+              {/* WINNER PANEL */}
+
               {winner !== null && (
                 <section className="winner-panel">
                   🏆
@@ -1734,6 +2386,8 @@ export default function App() {
             </aside>
           </div>
 
+          {/* ANSWER CELEBRATION */}
+
           {answerPopup && question !== null && (
             <AnswerCelebration
               question={question}
@@ -1743,6 +2397,8 @@ export default function App() {
               }
             />
           )}
+
+          {/* BACK TO START TRAP */}
 
           {trapPopup && (
             <TrapPopup
