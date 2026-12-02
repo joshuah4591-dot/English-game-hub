@@ -4,7 +4,10 @@ import './App.css'
 import CalendarGames, {
   CalendarGameCards
 } from './CalendarGames'
-import { makeVocabularyBoard } from './CalendarQuestions'
+import {
+  makeVocabularyBoard,
+  makeGrammarBoard
+} from './CalendarQuestions'
 // ==========================================
 // SHAPE LIBRARY
 // ==========================================
@@ -235,6 +238,7 @@ function makeShapeGame(title, subtitle, mode, sequence) {
 // ==========================================
 
 const gameTopics = {
+    comparatives: makeGrammarBoard(),
   fruit: makeVocabularyBoard('fruit'),
 
   vegetables: makeVocabularyBoard('vegetables'),
@@ -1957,6 +1961,37 @@ if (page === 'calendar') {
   <button
     className="play-button"
     onClick={() => startGame('vegetables')}
+  >
+    Play now →
+  </button>
+
+</article>
+
+{/* GAME 12: COMPARATIVES AND SUPERLATIVES */}
+
+<article className="game-card">
+
+  <div className="game-icon">
+    📏🏆
+  </div>
+
+  <span className="game-category">
+    GRAMMAR
+  </span>
+
+  <h3>Snakes & Ladders</h3>
+
+  <h4>Comparatives & Superlatives</h4>
+
+  <p>
+    Roll the dice and give the comparative
+    and superlative forms of adjectives.
+    Practise regular and irregular forms!
+  </p>
+
+  <button
+    className="play-button"
+    onClick={() => startGame('comparatives')}
   >
     Play now →
   </button>

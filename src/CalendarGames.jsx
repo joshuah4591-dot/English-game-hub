@@ -7,6 +7,8 @@ import {
   makeQuestions,
   makeMemoryCards,
   makeVocabularyTrain,
+  makeGrammarMemoryCards,
+  makeGrammarTrain,
   shuffle,
   ordinal
 } from './CalendarQuestions'
@@ -67,15 +69,26 @@ function playSound(correct, muted) {
 // ==========================================
 
 function getGameTitle(format, topicId) {
-  const vocabulary =
-    allTopics[topicId]?.type === 'vocabulary'
+  const type = allTopics[topicId]?.type
 
-  if (vocabulary && format.id === 'race') {
-    return 'Vocabulary Race'
+  if (type === 'grammar') {
+    if (format.id === 'race') {
+      return 'Grammar Race'
+    }
+
+    if (format.id === 'train') {
+      return 'Grammar Train'
+    }
   }
 
-  if (vocabulary && format.id === 'train') {
-    return 'Vocabulary Train'
+  if (type === 'vocabulary') {
+    if (format.id === 'race') {
+      return 'Vocabulary Race'
+    }
+
+    if (format.id === 'train') {
+      return 'Vocabulary Train'
+    }
   }
 
   return format.title
@@ -982,12 +995,250 @@ function VocabularyTrain({
 // TRAIN GAME SELECTOR
 // ==========================================
 
+// ==========================================
+// GAME 2C: GRAMMAR TRAIN
+// ==========================================
+
+function GrammarTrain({
+  topicId,
+  muted,
+  onBack
+}) {
+  const [rows, setRows] = useState(
+    () => makeGrammarTrain(6)
+  )
+
+  const [feedback, setFeedback] = useState(
+    'Complete the missing adjective forms!'
+  )
+
+  const [complete, setComplete] = useState(false)
+
+  const nextRow = rows.findIndex(
+    row => !row.completed
+  )
+
+  function getChoices(trainRows) {
+    return shuffle(
+      trainRows.map(row =>
+        row.missing === 1
+          ? row.comparative
+          : row.superlative
+      )
+    )
+  }
+
+  const [choices, setChoices] = useState(
+    () => getChoices(rows)
+  )
+
+  function restart() {
+    const newRows = makeGrammarTrain(6)
+
+    setRows(newRows)
+    setChoices(getChoices(newRows))
+    setComplete(false)
+
+    setFeedback(
+      'Complete the missing adjective forms!'
+    )
+  }
+
+  function choose(word) {
+    if (nextRow < 0 || complete) return
+
+    const row = rows[nextRow]
+
+    const answer = row.missing === 1
+      ? row.comparative
+      : row.superlative
+
+    const correct = word === answer
+
+    playSound(correct, muted)
+
+    if (!correct) {
+      setFeedback(
+        '❌ Not quite! Try another word.'
+      )
+      return
+    }
+
+    const updated = rows.map((item, i) =>
+      i === nextRow
+        ? { ...item, completed: true }
+        : item
+    )
+
+    setRows(updated)
+
+    setChoices(previous =>
+      previous.filter(item => item !== word)
+    )
+
+    setFeedback(
+      `🎉 ${row.base} → ${row.comparative} → ${row.superlative}`
+    )
+
+    if (updated.every(item => item.completed)) {
+      setComplete(true)
+    }
+  }
+
+  const labels = [
+    'Adjective',
+    'Comparative',
+    'Superlative'
+  ]
+
+  const colors = [
+    '#3b82f6',
+    '#22c55e',
+    '#f59e0b'
+  ]
+
+  return (
+    <div className="cg-train-game">
+
+      <h2 style={{ textAlign: 'center' }}>
+        Complete the Grammar Trains!
+      </h2>
+
+      <div className="cg-score-bar">
+        <strong>
+          Trains completed: {
+            rows.filter(row => row.completed).length
+          }/{rows.length}
+        </strong>
+      </div>
+
+      <div className="cg-grammar-trains">
+
+        {rows.map((row, rowIndex) => {
+          const words = [
+            row.base,
+            row.comparative,
+            row.superlative
+          ]
+
+          return (
+            <div
+              key={rowIndex}
+              className={`cg-grammar-train-row ${
+                row.completed
+                  ? 'cg-grammar-train-done'
+                  : ''
+              }`}
+            >
+
+              <div className="cg-grammar-engine">
+                🚂
+              </div>
+
+              {words.map((word, i) => {
+                const missing =
+                  row.missing === i &&
+                  !row.completed
+
+                const active =
+                  missing &&
+                  nextRow === rowIndex
+
+                return (
+                  <div
+                    key={i}
+                    className={`cg-carriage cg-grammar-carriage ${
+                      missing
+                        ? 'cg-empty-carriage'
+                        : ''
+                    } ${
+                      active
+                        ? 'cg-next-carriage'
+                        : ''
+                    }`}
+                    style={{
+                      '--carriage-color': colors[i]
+                    }}
+                  >
+
+                    <small>{labels[i]}</small>
+
+                    <strong>
+                      {missing ? '?' : word}
+                    </strong>
+
+                    <span className="cg-wheel wheel-left" />
+
+                    <span className="cg-wheel wheel-right" />
+
+                  </div>
+                )
+              })}
+
+              <div className="cg-grammar-status">
+                {row.completed
+                  ? '✅'
+                  : nextRow === rowIndex
+                    ? '⭐'
+                    : ''}
+              </div>
+
+            </div>
+          )
+        })}
+
+      </div>
+
+      <div className="cg-feedback">
+        {feedback}
+      </div>
+
+      <div className="cg-word-bank">
+
+        {choices.map(word => (
+          <button
+            key={word}
+            onClick={() => choose(word)}
+          >
+            {word}
+          </button>
+        ))}
+
+      </div>
+
+      <div className="cg-action-row">
+
+        <button onClick={restart}>
+          🔄 New Grammar Trains
+        </button>
+
+      </div>
+
+      {complete && (
+        <GameCelebration
+          title="Grammar Champion!"
+          message="You completed every grammar train!"
+          onRestart={restart}
+          onBack={onBack}
+        />
+      )}
+
+    </div>
+  )
+}
+
 function TrainGame(props) {
   const topic = allTopics[props.topicId]
 
-  return topic.type === 'vocabulary'
-    ? <VocabularyTrain {...props} />
-    : <CalendarTrain {...props} />
+  if (topic.type === 'grammar') {
+    return <GrammarTrain {...props} />
+  }
+
+  if (topic.type === 'vocabulary') {
+    return <VocabularyTrain {...props} />
+  }
+
+  return <CalendarTrain {...props} />
 }
 
 // ==========================================
@@ -1444,12 +1695,18 @@ function MemoryGame({
 }) {
   const topic = allTopics[topicId]
 
-  const vocabulary =
-    topic.type === 'vocabulary'
+ const vocabulary =
+  topic.type === 'vocabulary'
+
+const grammar =
+  topic.type === 'grammar'
+
+const adjustablePairs =
+  vocabulary || grammar
 
   const [pairCount, setPairCount] = useState(
-    vocabulary ? 8 : topic.items.length
-  )
+  adjustablePairs ? 8 : topic.items.length
+)
 
   const [cards, setCards] = useState([])
   const [opened, setOpened] = useState([])
@@ -1469,7 +1726,9 @@ function MemoryGame({
 
     locked.current = false
 
-    let newCards = makeMemoryCards(topicId)
+    let newCards = grammar
+  ? makeGrammarMemoryCards(count)
+  : makeMemoryCards(topicId)
 
     if (vocabulary) {
       const selectedPairs = shuffle(
@@ -1487,11 +1746,14 @@ function MemoryGame({
     setMoves(0)
     setFinished(false)
 
-    setFeedback(
-      vocabulary
-        ? 'Match each picture to its word!'
-        : 'Find the matching pairs!'
-    )
+   setFeedback(
+  grammar
+    ? 'Match the comparative to its superlative!'
+    : vocabulary
+      ? 'Match each picture to its word!'
+      : 'Find the matching pairs!'
+)
+    
   }
 
   useEffect(() => {
@@ -1563,7 +1825,7 @@ function MemoryGame({
   return (
     <div className="cg-memory-game">
 
-      {vocabulary && (
+      {adjustablePairs && (
         <div className="cg-action-row">
 
           {[6, 8, 12, 16].map(count => (

@@ -1302,3 +1302,225 @@
   }
 
 }
+
+/* ==========================================
+   COMPARATIVES AND SUPERLATIVES
+   GRAMMAR TRAIN
+   ========================================== */
+
+.cg-grammar-trains {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 25px 18px;
+  background: linear-gradient(
+    180deg,
+    #e0f2fe,
+    #dcfce7
+  );
+  border: 4px solid #86efac;
+  border-radius: 24px;
+}
+
+/* Individual train rows */
+
+.cg-grammar-train-row {
+  display: grid;
+  grid-template-columns:
+    90px repeat(3, minmax(0, 1fr)) 40px;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 12px 25px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 3px solid transparent;
+  border-radius: 18px;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+
+/* Train engine */
+
+.cg-grammar-engine {
+  font-size: 70px;
+  text-align: center;
+  line-height: 1;
+}
+
+/* Grammar carriages */
+
+.cg-grammar-carriage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100px;
+  padding: 12px 8px;
+  gap: 10px;
+  background: var(--carriage-color);
+  border: 3px solid rgba(0, 0, 0, 0.15);
+  border-radius: 15px;
+  color: white;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+}
+
+/* Carriage labels */
+
+.cg-grammar-carriage small {
+  font-size: clamp(11px, 1.5vw, 15px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.9;
+  text-align: center;
+}
+
+/* Adjective words */
+
+.cg-grammar-carriage strong {
+  font-size: clamp(15px, 2.2vw, 26px);
+  font-weight: 900;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
+/* Connections between carriages */
+
+.cg-grammar-carriage::before {
+  content: '';
+  position: absolute;
+  left: -15px;
+  top: 65%;
+  width: 12px;
+  height: 6px;
+  background: #475569;
+  border-radius: 3px;
+}
+
+/* Missing adjective form */
+
+.cg-grammar-carriage.cg-empty-carriage {
+  background: #ffffff;
+  color: #64748b;
+  border: 3px dashed #94a3b8;
+}
+
+/* Currently active carriage */
+
+.cg-grammar-carriage.cg-next-carriage {
+  background: #fef9c3;
+  border: 4px dashed #eab308;
+  color: #854d0e;
+  animation: cg-grammar-highlight 1.5s infinite;
+}
+
+@keyframes cg-grammar-highlight {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.2);
+  }
+
+  50% {
+    box-shadow: 0 0 0 6px rgba(234, 179, 8, 0.3);
+  }
+}
+
+/* Completed train */
+
+.cg-grammar-train-done {
+  background: #dcfce7;
+  border-color: #22c55e;
+}
+
+.cg-grammar-train-done .cg-grammar-engine {
+  animation: cg-grammar-engine-bounce 0.5s
+    ease-in-out 2;
+}
+
+@keyframes cg-grammar-engine-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Completion tick and active star */
+
+.cg-grammar-status {
+  font-size: 28px;
+  text-align: center;
+}
+
+/* ==========================================
+   SMALLER SCREEN SUPPORT
+   ========================================== */
+
+@media (max-width: 900px) {
+
+  .cg-grammar-train-row {
+    grid-template-columns:
+      60px repeat(3, minmax(0, 1fr)) 30px;
+    gap: 10px;
+  }
+
+  .cg-grammar-engine {
+    font-size: 48px;
+  }
+
+  .cg-grammar-carriage {
+    min-height: 95px;
+  }
+
+  .cg-grammar-status {
+    font-size: 22px;
+  }
+
+}
+
+@media (max-width: 700px) {
+
+  .cg-grammar-trains {
+    padding: 12px 6px;
+    gap: 18px;
+  }
+
+  .cg-grammar-train-row {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 6px 20px;
+  }
+
+  .cg-grammar-engine {
+    display: none;
+  }
+
+  .cg-grammar-status {
+    display: none;
+  }
+
+  .cg-grammar-carriage {
+    min-height: 90px;
+    padding: 8px 4px;
+  }
+
+  .cg-grammar-carriage small {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  .cg-grammar-carriage strong {
+    font-size: 15px;
+  }
+
+  .cg-grammar-carriage::before {
+    display: none;
+  }
+
+}
