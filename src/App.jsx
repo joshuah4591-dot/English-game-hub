@@ -1,6 +1,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
+import CalendarGames, {
+  CalendarGameCards
+} from './CalendarGames'
 
 // ==========================================
 // SHAPE LIBRARY
@@ -1119,6 +1122,14 @@ function TrapPopup({ teamName, onContinue }) {
 
 export default function App() {
   const [page, setPage] = useState('home')
+  const [calendarGame, setCalendarGame] = useState('race')
+const [calendarTopic, setCalendarTopic] = useState('days')
+
+function startCalendarGame(game, topic) {
+  setCalendarGame(game)
+  setCalendarTopic(topic)
+  setPage('calendar')
+}
 
   const [gameType, setGameType] =
     useState('pastTense')
@@ -1520,7 +1531,15 @@ export default function App() {
   // ========================================
   // WEBSITE
   // ========================================
-
+if (page === 'calendar') {
+  return (
+    <CalendarGames
+      initialGame={calendarGame}
+      initialTopic={calendarTopic}
+      onBack={() => setPage('home')}
+    />
+  )
+}
   return (
     <div className="app">
       {page === 'home' ? (
@@ -1881,6 +1900,7 @@ export default function App() {
                   Play now →
                 </button>
               </article>
+              <CalendarGameCards onPlay={startCalendarGame} />
 
               {/* FUTURE GAMES */}
 
