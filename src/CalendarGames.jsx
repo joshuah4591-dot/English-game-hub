@@ -1,14 +1,12 @@
 
-import {
-  useState,
-  useEffect,
-  useRef
-} from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 import {
-  calendarTopics,
+  allTopics,
   gameFormats,
   makeQuestions,
+  makeMemoryCards,
+  makeVocabularyTrain,
   shuffle,
   ordinal
 } from './CalendarQuestions'
@@ -24,53 +22,89 @@ function playSound(correct, muted) {
 
   try {
     const AudioContext =
-      window.AudioContext ||
-      window.webkitAudioContext
+      window.AudioContext || window.webkitAudioContext
 
-    if (!AudioContext) return
-
-    const audio = new AudioContext()
-    const oscillator = audio.createOscillator()
-    const gain = audio.createGain()
+    const context = new AudioContext()
+    const oscillator = context.createOscillator()
+    const gain = context.createGain()
 
     oscillator.connect(gain)
-    gain.connect(audio.destination)
+    gain.connect(context.destination)
 
-    oscillator.type = correct
-      ? 'sine'
-      : 'triangle'
+    oscillator.type = correct ? 'sine' : 'triangle'
 
     oscillator.frequency.setValueAtTime(
       correct ? 600 : 180,
-      audio.currentTime
+      context.currentTime
     )
 
     oscillator.frequency.exponentialRampToValueAtTime(
       correct ? 1000 : 90,
-      audio.currentTime + 0.2
+      context.currentTime + 0.25
     )
 
     gain.gain.setValueAtTime(
       0.15,
-      audio.currentTime
+      context.currentTime
     )
 
     gain.gain.exponentialRampToValueAtTime(
       0.001,
-      audio.currentTime + 0.3
+      context.currentTime + 0.3
     )
 
     oscillator.start()
-    oscillator.stop(audio.currentTime + 0.3)
+    oscillator.stop(context.currentTime + 0.3)
 
-    oscillator.onended = () => audio.close()
+    oscillator.onended = () => context.close()
   } catch {
-    // Continue playing if audio is unavailable.
+    // Continue without sound if audio is unavailable.
   }
 }
 
 // ==========================================
-// WINNER CELEBRATION
+// GAME TITLE
+// ==========================================
+
+function getGameTitle(format, topicId) {
+  const vocabulary =
+    allTopics[topicId]?.type === 'vocabulary'
+
+  if (vocabulary && format.id === 'race') {
+    return 'Vocabulary Race'
+  }
+
+  if (vocabulary && format.id === 'train') {
+    return 'Vocabulary Train'
+  }
+
+  return format.title
+}
+
+// ==========================================
+// QUESTION PICTURE
+// ==========================================
+
+function QuestionPicture({ picture }) {
+  if (!picture) return null
+
+  return (
+    <div
+      className="cg-question-picture"
+      style={{
+        fontSize: 'clamp(65px, 10vw, 125px)',
+        textAlign: 'center',
+        lineHeight: 1.2,
+        margin: '12px auto 20px'
+      }}
+    >
+      {picture}
+    </div>
+  )
+}
+
+// ==========================================
+// CELEBRATION SCREEN
 // ==========================================
 
 function GameCelebration({
@@ -79,56 +113,62 @@ function GameCelebration({
   onRestart,
   onBack
 }) {
+  const colors = [
+    '#facc15',
+    '#ef4444',
+    '#22c55e',
+    '#3b82f6',
+    '#a855f7',
+    '#f97316'
+  ]
+
   return (
     <div className="cg-celebration-overlay">
       <div className="cg-celebration">
 
-        {Array.from(
-          { length: 40 },
-          (_, i) => (
-            <span
-              key={i}
-              className="cg-confetti"
-              style={{
-                left: `${(i * 37) % 100}%`,
-                backgroundColor: [
-                  '#facc15',
-                  '#fb7185',
-                  '#60a5fa',
-                  '#4ade80',
-                  '#c084fc'
-                ][i % 5],
-                animationDelay:
-                  `${(i % 10) * -0.2}s`
-              }}
-            />
-          )
-        )}
+        {Array.from({ length: 40 }, (_, i) => (
+          <span
+            key={i}
+            className="cg-confetti"
+            style={{
+              left: `${(i * 37) % 100}%`,
+              backgroundColor:
+                colors[i % colors.length],
+              animationDelay:
+                `${(i % 10) * -0.2}s`,
+              animationDuration:
+                `${2 + (i % 5) * 0.3}s`
+            }}
+          />
+        ))}
 
-        <div className="cg-trophy">
+        <div
+          className="cg-trophy"
+          style={{ fontSize: '100px' }}
+        >
           🏆
         </div>
 
         <h1>{title}</h1>
-
         <p>{message}</p>
 
         <div className="cg-action-row">
           <button onClick={onRestart}>
-            ↻ Play Again
+            🔄 Play Again
           </button>
 
           <button onClick={onBack}>
-            Choose Another Game
+            🏠 Choose Another Game
           </button>
         </div>
+
       </div>
     </div>
   )
 }
 
 // ==========================================
-// SHARED QUESTION DISPLAY
+// STANDARD QUESTION CARD
 // ==========================================
 
 function QuestionCard({
@@ -137,35 +177,156 @@ function QuestionCard({
   selected,
   locked
 }) {
+  if (!question) return null
+
   return (
     <div className="cg-question-card">
 
       <h2>{question.prompt}</h2>
 
+      <QuestionPicture
+        picture={question.picture}
+      />
+
       <div className="cg-answer-grid">
-        {question.choices.map(choice => (
-          <button
-            key={choice}
-            disabled={locked}
-            className={
-              selected === choice
-                ? choice === question.answer
-                  ? 'cg-correct'
-                  : 'cg-wrong'
-                : ''
-            }
-            onClick={() => onAnswer(choice)}
-          >
-            {choice}
-          </button>
-        ))}
+
+        {question.choices.map((choice, i) => {
+          let className = ''
+
+          if (selected === choice) {
+            className =
+              choice === question.answer
+                ? 'cg-correct'
+                : 'cg-wrong'
+          }
+
+          return (
+            <button
+              key={`${choice}-${i}`}
+              className={className}
+              disabled={locked}
+              onClick={() => onAnswer(choice)}
+            >
+              {choice}
+            </button>
+          )
+        })}
+
       </div>
     </div>
   )
 }
 
 // ==========================================
-// GAME 1: CALENDAR RACE
+// REUSABLE QUESTION ROUND
+// ==========================================
+
+function useQuestionRound(
+  topicId,
+  muted,
+  roundLength = 10
+) {
+  const [questions, setQuestions] = useState(
+    () => makeQuestions(topicId)
+  )
+
+  const [index, setIndex] = useState(0)
+  const [score, setScore] = useState(0)
+  const [selected, setSelected] = useState(null)
+  const [finished, setFinished] = useState(false)
+
+  const [feedback, setFeedback] = useState(
+    'Choose the correct answer!'
+  )
+
+  const timer = useRef(null)
+  const locked = useRef(false)
+
+  const total = Math.min(
+    roundLength,
+    questions.length
+  )
+
+  const question =
+    questions[index % questions.length]
+
+  useEffect(() => {
+    return () => clearTimeout(timer.current)
+  }, [])
+
+  function restart() {
+    clearTimeout(timer.current)
+
+    locked.current = false
+
+    setQuestions(makeQuestions(topicId))
+    setIndex(0)
+    setScore(0)
+    setSelected(null)
+    setFinished(false)
+
+    setFeedback('Choose the correct answer!')
+  }
+
+  function answer(choice) {
+    if (
+      locked.current ||
+      finished ||
+      !question
+    ) return
+
+    locked.current = true
+
+    setSelected(choice)
+
+    const correct =
+      choice === question.answer
+
+    playSound(correct, muted)
+
+    if (correct) {
+      setScore(previous => previous + 1)
+
+      setFeedback(
+        `🎉 Correct! ${question.answer}!`
+      )
+    } else {
+      setFeedback(
+        `❌ The correct answer is ${question.answer}.`
+      )
+    }
+
+    timer.current = setTimeout(() => {
+      if (index + 1 >= total) {
+        setFinished(true)
+      } else {
+        setIndex(previous => previous + 1)
+        setSelected(null)
+
+        setFeedback(
+          'Choose the correct answer!'
+        )
+
+        locked.current = false
+      }
+    }, 1500)
+  }
+
+  return {
+    question,
+    index,
+    total,
+    score,
+    selected,
+    finished,
+    feedback,
+    restart,
+    answer
+  }
+}
+
+// ==========================================
+// GAME 1: RACE
 // ==========================================
 
 function RaceGame({
@@ -173,29 +334,35 @@ function RaceGame({
   muted,
   onBack
 }) {
-  const [questions, setQuestions] =
-    useState(() => makeQuestions(topicId))
+  const [questions, setQuestions] = useState(
+    () => makeQuestions(topicId)
+  )
 
   const [index, setIndex] = useState(0)
   const [teamCount, setTeamCount] = useState(2)
-  const [positions, setPositions] =
-    useState([0, 0])
+
+  const [positions, setPositions] = useState(
+    [0, 0]
+  )
 
   const [turn, setTurn] = useState(0)
   const [started, setStarted] = useState(false)
   const [selected, setSelected] = useState(null)
   const [winner, setWinner] = useState(null)
 
-  const [feedback, setFeedback] =
-    useState('Ready to race?')
+  const [feedback, setFeedback] = useState(
+    'Ready to race?'
+  )
 
   const timer = useRef(null)
   const locked = useRef(false)
 
-  const question =
-    questions[index % questions.length]
-
-  const cars = ['🏎️', '🚙', '🚗', '🚕']
+  const cars = [
+    '🏎️',
+    '🚙',
+    '🚗',
+    '🚕'
+  ]
 
   const colors = [
     '#ef4444',
@@ -204,57 +371,78 @@ function RaceGame({
     '#eab308'
   ]
 
+  const question =
+    questions[index % questions.length]
+
   useEffect(() => {
     return () => clearTimeout(timer.current)
   }, [])
 
   function restart() {
     clearTimeout(timer.current)
+
     locked.current = false
 
     setQuestions(makeQuestions(topicId))
     setIndex(0)
-    setPositions(Array(teamCount).fill(0))
+
+    setPositions(
+      Array(teamCount).fill(0)
+    )
+
     setTurn(0)
     setSelected(null)
     setWinner(null)
     setStarted(true)
-    setFeedback('Team 1, your turn!')
+
+    setFeedback(
+      'Team 1, answer the question!'
+    )
   }
 
   function answer(choice) {
-    if (locked.current || winner !== null) return
+    if (
+      locked.current ||
+      winner !== null ||
+      !question
+    ) return
 
     locked.current = true
+
     setSelected(choice)
 
-    const correct = choice === question.answer
-
-    playSound(correct, muted)
+    const correct =
+      choice === question.answer
 
     let destination = positions[turn]
 
+    playSound(correct, muted)
+
     if (correct) {
-      const boost = (index + 1) % 5 === 0
+      const boost =
+        (index + 1) % 5 === 0
+
       destination = Math.min(
         100,
-        destination + (boost ? 25 : 15)
+        positions[turn] + (boost ? 25 : 15)
       )
 
-      setPositions(old =>
-        old.map((p, i) =>
-          i === turn ? destination : p
+      setPositions(previous =>
+        previous.map((position, i) =>
+          i === turn
+            ? destination
+            : position
         )
       )
 
       setFeedback(
         boost
-          ? '🚀 SUPER SPEED BOOST!'
-          : '🏎️ Correct! Accelerate!'
+          ? '🚀 Correct! SUPER BOOST!'
+          : '🎉 Correct! Move forward!'
       )
     } else {
       setFeedback(
-        `The answer is ${question.answer}.`
+        `❌ The answer is ${question.answer}.`
       )
     }
 
@@ -264,22 +452,28 @@ function RaceGame({
         return
       }
 
-      const next = (turn + 1) % teamCount
+      const next =
+        (turn + 1) % teamCount
 
       setTurn(next)
-      setIndex(old => old + 1)
+      setIndex(previous => previous + 1)
       setSelected(null)
-      setFeedback(`Team ${next + 1}, your turn!`)
+
+      setFeedback(
+        `Team ${next + 1}, your turn!`
+      )
 
       locked.current = false
-    }, 1400)
+    }, 1500)
   }
 
   if (!started) {
     return (
       <div className="cg-setup">
-        <div className="cg-big-icon">🏎️</div>
-        <h2>Choose your racing teams</h2>
+
+        <h2>🏁 Ready to Race?</h2>
+
+        <p>Choose the number of teams.</p>
 
         <div className="cg-action-row">
           {[2, 3, 4].map(number => (
@@ -290,7 +484,9 @@ function RaceGame({
                   ? 'cg-active'
                   : ''
               }
-              onClick={() => setTeamCount(number)}
+              onClick={() =>
+                setTeamCount(number)
+              }
             >
               {number} Teams
             </button>
@@ -298,8 +494,9 @@ function RaceGame({
         </div>
 
         <button onClick={restart}>
-          🏁 START RACE
+          🏎️ Start Race!
         </button>
+
       </div>
     )
   }
@@ -308,18 +505,24 @@ function RaceGame({
     <div className="cg-race-game">
 
       <div className="cg-race-track">
+
         {positions.map((position, i) => (
           <div
-            className={`cg-race-lane ${
-              turn === i ? 'cg-current-lane' : ''
-            }`}
             key={i}
+            className={`cg-race-lane ${
+              turn === i
+                ? 'cg-current-lane'
+                : ''
+            }`}
           >
-            <div className="cg-lane-label">
+
+            <div className="cg-team-label">
               Team {i + 1}
+              {turn === i ? ' ⭐' : ''}
             </div>
 
             <div className="cg-road">
+
               <div className="cg-finish-line" />
 
               <div
@@ -332,13 +535,14 @@ function RaceGame({
                 <span>{cars[i]}</span>
                 <b>{i + 1}</b>
               </div>
+
             </div>
 
-            <div className="cg-progress-label">
-              {position}%
-            </div>
+            <strong>{position}%</strong>
+
           </div>
         ))}
+
       </div>
 
       <div className="cg-feedback">
@@ -347,57 +551,73 @@ function RaceGame({
 
       <QuestionCard
         question={question}
-        selected={selected}
-        locked={selected !== null}
         onAnswer={answer}
+        selected={selected}
+        locked={selected !== null || winner !== null}
       />
 
-      <button
-        className="cg-restart"
-        onClick={restart}
-      >
-        ↻ Restart Race
-      </button>
+      <div className="cg-action-row">
+        <button onClick={restart}>
+          🔄 Restart Race
+        </button>
+
+        <button onClick={() => {
+          clearTimeout(timer.current)
+          setStarted(false)
+        }}>
+          👥 Change Teams
+        </button>
+      </div>
 
       {winner !== null && (
         <GameCelebration
           title={`Team ${winner + 1} Wins!`}
-          message="Fantastic racing!"
+          message="You reached the finish line!"
           onRestart={restart}
           onBack={onBack}
         />
       )}
+
     </div>
   )
 }
 
 // ==========================================
-// GAME 2: CALENDAR TRAIN
+// GAME 2A: CALENDAR TRAIN
 // ==========================================
 
-function TrainGame({
+function CalendarTrain({
   topicId,
   muted,
   onBack
 }) {
-  const items = calendarTopics[topicId].items
+  const topic = allTopics[topicId]
+  const items = topic.items
 
   const [level, setLevel] = useState('missing')
   const [slots, setSlots] = useState([])
   const [choices, setChoices] = useState([])
-  const [feedback, setFeedback] = useState('')
   const [complete, setComplete] = useState(false)
 
-  function restart(mode = level) {
-    let newSlots
+  const [feedback, setFeedback] = useState(
+    'Complete the train!'
+  )
 
-    if (mode === 'all') {
-      newSlots = items.map(() => null)
-    } else {
-      newSlots = items.map((item, i) =>
-        i % 2 === 0 ? item : null
-      )
-    }
+  const colors = [
+    '#ef4444',
+    '#3b82f6',
+    '#22c55e',
+    '#f59e0b',
+    '#a855f7',
+    '#ec4899'
+  ]
+
+  function restart(mode = level) {
+    const newSlots = items.map((word, i) =>
+      mode === 'missing' && i % 2 === 0
+        ? word
+        : null
+    )
 
     setSlots(newSlots)
 
@@ -410,7 +630,10 @@ function TrainGame({
     )
 
     setComplete(false)
-    setFeedback('Choose the next missing carriage!')
+
+    setFeedback(
+      'Choose the word for the next empty carriage.'
+    )
   }
 
   useEffect(() => {
@@ -420,27 +643,34 @@ function TrainGame({
   const nextSlot = slots.indexOf(null)
 
   function choose(word) {
-    if (nextSlot === -1) return
+    if (nextSlot < 0 || complete) return
 
-    if (word !== items[nextSlot]) {
-      playSound(false, muted)
-      setFeedback('Not quite! Try again.')
+    const correct =
+      word === items[nextSlot]
+
+    playSound(correct, muted)
+
+    if (!correct) {
+      setFeedback(
+        '❌ Not quite! Try another word.'
+      )
+
       return
     }
 
-    playSound(true, muted)
+    const updated = [...slots]
 
-    const updated = slots.map((slot, i) =>
-      i === nextSlot ? word : slot
-    )
+    updated[nextSlot] = word
 
     setSlots(updated)
 
-    setChoices(old =>
-      old.filter(item => item !== word)
+    setChoices(previous =>
+      previous.filter(item => item !== word)
     )
 
-    setFeedback('🚂 Excellent!')
+    setFeedback(
+      `🎉 Correct! ${word}!`
+    )
 
     if (updated.every(Boolean)) {
       setComplete(true)
@@ -451,9 +681,12 @@ function TrainGame({
     <div className="cg-train-game">
 
       <div className="cg-action-row">
+
         <button
           className={
-            level === 'missing' ? 'cg-active' : ''
+            level === 'missing'
+              ? 'cg-active'
+              : ''
           }
           onClick={() => setLevel('missing')}
         >
@@ -462,12 +695,15 @@ function TrainGame({
 
         <button
           className={
-            level === 'all' ? 'cg-active' : ''
+            level === 'whole'
+              ? 'cg-active'
+              : ''
           }
-          onClick={() => setLevel('all')}
+          onClick={() => setLevel('whole')}
         >
-          Build the Whole Train
+          Build Whole Train
         </button>
+
       </div>
 
       <div
@@ -475,41 +711,37 @@ function TrainGame({
           complete ? 'cg-train-complete' : ''
         }`}
       >
-        <div className="cg-train-engine">
+
+        <div className="cg-engine">
           🚂
         </div>
 
         <div className="cg-carriages">
+
           {slots.map((word, i) => (
             <div
               key={i}
               className={`cg-carriage ${
                 !word ? 'cg-empty-carriage' : ''
               } ${
-                i === nextSlot
+                nextSlot === i
                   ? 'cg-next-carriage'
                   : ''
               }`}
               style={{
-                '--carriage-color': [
-                  '#fca5a5',
-                  '#93c5fd',
-                  '#fde68a',
-                  '#86efac',
-                  '#c4b5fd'
-                ][i % 5]
+                '--carriage-color':
+                  colors[i % colors.length]
               }}
             >
               <small>{ordinal(i + 1)}</small>
 
               <strong>{word || '?'}</strong>
 
-              <div className="cg-wheels">
-                <span />
-                <span />
-              </div>
+              <span className="cg-wheel wheel-left" />
+              <span className="cg-wheel wheel-right" />
             </div>
           ))}
+
         </div>
       </div>
 
@@ -528,12 +760,11 @@ function TrainGame({
         ))}
       </div>
 
-      <button
-        className="cg-restart"
-        onClick={() => restart()}
-      >
-        ↻ Restart Train
-      </button>
+      <div className="cg-action-row">
+        <button onClick={() => restart()}>
+          🔄 Restart Train
+        </button>
+      </div>
 
       {complete && (
         <GameCelebration
@@ -543,8 +774,220 @@ function TrainGame({
           onBack={onBack}
         />
       )}
+
     </div>
   )
+}
+
+// ==========================================
+// GAME 2B: VOCABULARY TRAIN
+// ==========================================
+
+function VocabularyTrain({
+  topicId,
+  muted,
+  onBack
+}) {
+  const [carriages, setCarriages] = useState(
+    () => makeVocabularyTrain(topicId, 8)
+  )
+
+  const [choices, setChoices] = useState(
+    () => shuffle(
+      carriages.map(item => item.answer)
+    )
+  )
+
+  const [complete, setComplete] = useState(false)
+
+  const [feedback, setFeedback] = useState(
+    'Match the word to the picture!'
+  )
+
+  const colors = [
+    '#ef4444',
+    '#3b82f6',
+    '#22c55e',
+    '#f59e0b',
+    '#a855f7',
+    '#ec4899'
+  ]
+
+  const nextSlot = carriages.findIndex(
+    item => !item.completed
+  )
+
+  function restart() {
+    const newCarriages =
+      makeVocabularyTrain(topicId, 8)
+
+    setCarriages(newCarriages)
+
+    setChoices(
+      shuffle(
+        newCarriages.map(item => item.answer)
+      )
+    )
+
+    setComplete(false)
+
+    setFeedback(
+      'Match the word to the picture!'
+    )
+  }
+
+  function choose(word) {
+    if (nextSlot < 0 || complete) return
+
+    const correct =
+      word === carriages[nextSlot].answer
+
+    playSound(correct, muted)
+
+    if (!correct) {
+      setFeedback(
+        '❌ Try another word!'
+      )
+
+      return
+    }
+
+    const updated = carriages.map(
+      (item, i) =>
+        i === nextSlot
+          ? { ...item, completed: true }
+          : item
+    )
+
+    setCarriages(updated)
+
+    setChoices(previous =>
+      previous.filter(item => item !== word)
+    )
+
+    setFeedback(
+      `🎉 Correct! ${word}!`
+    )
+
+    if (
+      updated.every(item => item.completed)
+    ) {
+      setComplete(true)
+    }
+  }
+
+  return (
+    <div className="cg-train-game">
+
+      <h2 style={{ textAlign: 'center' }}>
+        Match the Pictures!
+      </h2>
+
+      <div
+        className={`cg-train-scene ${
+          complete ? 'cg-train-complete' : ''
+        }`}
+      >
+
+        <div className="cg-engine">
+          🚂
+        </div>
+
+        <div className="cg-carriages">
+
+          {carriages.map((item, i) => (
+            <div
+              key={i}
+              className={`cg-carriage cg-vocab-carriage ${
+                !item.completed
+                  ? 'cg-empty-carriage'
+                  : ''
+              } ${
+                nextSlot === i
+                  ? 'cg-next-carriage'
+                  : ''
+              }`}
+              style={{
+                '--carriage-color':
+                  colors[i % colors.length],
+                minHeight: '150px'
+              }}
+            >
+
+              <small>
+                Carriage {i + 1}
+              </small>
+
+              <div
+                style={{
+                  fontSize: '55px',
+                  lineHeight: 1.2
+                }}
+              >
+                {item.picture}
+              </div>
+
+              <strong>
+                {item.completed
+                  ? item.answer
+                  : '?'}
+              </strong>
+
+              <span className="cg-wheel wheel-left" />
+              <span className="cg-wheel wheel-right" />
+
+            </div>
+          ))}
+
+        </div>
+      </div>
+
+      <div className="cg-feedback">
+        {feedback}
+      </div>
+
+      <div className="cg-word-bank">
+
+        {choices.map(word => (
+          <button
+            key={word}
+            onClick={() => choose(word)}
+          >
+            {word}
+          </button>
+        ))}
+
+      </div>
+
+      <div className="cg-action-row">
+        <button onClick={restart}>
+          🔄 New Train
+        </button>
+      </div>
+
+      {complete && (
+        <GameCelebration
+          title="Fantastic!"
+          message="You matched every picture correctly!"
+          onRestart={restart}
+          onBack={onBack}
+        />
+      )}
+
+    </div>
+  )
+}
+
+// ==========================================
+// TRAIN GAME SELECTOR
+// ==========================================
+
+function TrainGame(props) {
+  const topic = allTopics[props.topicId]
+
+  return topic.type === 'vocabulary'
+    ? <VocabularyTrain {...props} />
+    : <CalendarTrain {...props} />
 }
 
 // ==========================================
@@ -556,147 +999,126 @@ function BalloonGame({
   muted,
   onBack
 }) {
-  const [questions, setQuestions] =
-    useState(() => makeQuestions(topicId))
-
-  const [index, setIndex] = useState(0)
-  const [score, setScore] = useState(0)
-  const [selected, setSelected] = useState(null)
-  const [finished, setFinished] = useState(false)
-
-  const [feedback, setFeedback] =
-    useState('Pop the correct balloon!')
-
-  const timer = useRef(null)
-  const locked = useRef(false)
-
-  const question =
-    questions[index % questions.length]
+  const game = useQuestionRound(
+    topicId,
+    muted,
+    10
+  )
 
   const colors = [
     '#ef4444',
     '#3b82f6',
-    '#eab308',
+    '#facc15',
     '#a855f7'
   ]
 
-  useEffect(() => {
-    return () => clearTimeout(timer.current)
-  }, [])
-
-  function restart() {
-    clearTimeout(timer.current)
-    locked.current = false
-
-    setQuestions(makeQuestions(topicId))
-    setIndex(0)
-    setScore(0)
-    setSelected(null)
-    setFinished(false)
-    setFeedback('Pop the correct balloon!')
-  }
-
-  function pop(choice) {
-    if (locked.current) return
-
-    locked.current = true
-    setSelected(choice)
-
-    const correct = choice === question.answer
-
-    playSound(correct, muted)
-
-    if (correct) {
-      setScore(old => old + 1)
-      setFeedback('💥 POP! Great answer!')
-    } else {
-      setFeedback(
-        `The correct answer is ${question.answer}.`
-      )
-    }
-
-    timer.current = setTimeout(() => {
-      if (index >= 9) {
-        setFinished(true)
-        return
-      }
-
-      setIndex(old => old + 1)
-      setSelected(null)
-      setFeedback('Pop the correct balloon!')
-      locked.current = false
-    }, 1500)
-  }
+  if (!game.question) return null
 
   return (
     <div className="cg-balloon-game">
 
       <div className="cg-score-bar">
-        <span>Question {index + 1}/10</span>
-        <span>⭐ Score: {score}</span>
+
+        <strong>
+          Question {game.index + 1}/{game.total}
+        </strong>
+
+        <strong>
+          ⭐ Score: {game.score}
+        </strong>
+
       </div>
 
       <h2 className="cg-big-question">
-        {question.prompt}
+        {game.question.prompt}
       </h2>
+
+      <QuestionPicture
+        picture={game.question.picture}
+      />
 
       <div className="cg-sky">
 
-        <div className="cg-cloud cloud-one">☁️</div>
-        <div className="cg-cloud cloud-two">☁️</div>
+        <div className="cg-cloud cloud-one">
+          ☁️
+        </div>
 
-        {question.choices.map((choice, i) => (
-          <div
-            key={`${index}-${choice}`}
-            className="cg-balloon-wrapper"
-            style={{
-              animationDelay: `${i * -0.7}s`
-            }}
-          >
-            <button
-              className={`cg-balloon ${
-                selected === choice
-                  ? choice === question.answer
-                    ? 'cg-popped'
-                    : 'cg-balloon-wrong'
-                  : ''
-              }`}
-              style={{
-                '--balloon-color': colors[i % 4]
-              }}
-              disabled={selected !== null}
-              onClick={() => pop(choice)}
-            >
-              {selected === choice &&
-              choice === question.answer
-                ? '💥'
-                : choice}
-            </button>
+        <div className="cg-cloud cloud-two">
+          ☁️
+        </div>
 
-            <div className="cg-balloon-string" />
-          </div>
-        ))}
+        {game.question.choices.map(
+          (choice, i) => {
+
+            const selected =
+              game.selected === choice
+
+            const correct =
+              choice === game.question.answer
+
+            return (
+              <div
+                key={`${game.index}-${i}`}
+                className="cg-balloon-wrapper"
+                style={{
+                  animationDelay: `${i * -0.7}s`
+                }}
+              >
+
+                <button
+                  className={`cg-balloon ${
+                    selected && correct
+                      ? 'cg-popped'
+                      : ''
+                  } ${
+                    selected && !correct
+                      ? 'cg-balloon-wrong'
+                      : ''
+                  }`}
+                  style={{
+                    '--balloon-color': colors[i]
+                  }}
+                  disabled={
+                    game.selected !== null ||
+                    game.finished
+                  }
+                  onClick={() =>
+                    game.answer(choice)
+                  }
+                >
+                  {selected && correct
+                    ? '💥'
+                    : choice}
+                </button>
+
+                <div className="cg-balloon-string" />
+
+              </div>
+            )
+          }
+        )}
+
       </div>
 
       <div className="cg-feedback">
-        {feedback}
+        {game.feedback}
       </div>
 
-      <button
-        className="cg-restart"
-        onClick={restart}
-      >
-        ↻ Restart
-      </button>
+      <div className="cg-action-row">
+        <button onClick={game.restart}>
+          🔄 Restart
+        </button>
+      </div>
 
-      {finished && (
+      {game.finished && (
         <GameCelebration
           title="Balloon Challenge Complete!"
-          message={`You scored ${score} out of 10!`}
-          onRestart={restart}
+          message={`You scored ${game.score} out of ${game.total}!`}
+          onRestart={game.restart}
           onBack={onBack}
         />
       )}
+
     </div>
   )
 }
@@ -710,22 +1132,21 @@ function TreasureGame({
   muted,
   onBack
 }) {
-  const [questions, setQuestions] =
-    useState(() => makeQuestions(topicId))
+  const [questions, setQuestions] = useState(
+    () => makeQuestions(topicId)
+  )
 
   const [index, setIndex] = useState(0)
   const [keys, setKeys] = useState(0)
   const [selected, setSelected] = useState(null)
   const [finished, setFinished] = useState(false)
 
-  const [feedback, setFeedback] =
-    useState('Collect six keys to find the treasure!')
+  const [feedback, setFeedback] = useState(
+    'Find six golden keys!'
+  )
 
   const timer = useRef(null)
   const locked = useRef(false)
-
-  const question =
-    questions[index % questions.length]
 
   const locations = [
     ['🏖️', 'Beach'],
@@ -736,12 +1157,16 @@ function TreasureGame({
     ['🪙', 'Treasure Cave']
   ]
 
+  const question =
+    questions[index % questions.length]
+
   useEffect(() => {
     return () => clearTimeout(timer.current)
   }, [])
 
   function restart() {
     clearTimeout(timer.current)
+
     locked.current = false
 
     setQuestions(makeQuestions(topicId))
@@ -749,39 +1174,51 @@ function TreasureGame({
     setKeys(0)
     setSelected(null)
     setFinished(false)
-    setFeedback('Collect six keys!')
+
+    setFeedback('Find six golden keys!')
   }
 
   function answer(choice) {
-    if (locked.current) return
+    if (
+      locked.current ||
+      finished ||
+      !question
+    ) return
 
     locked.current = true
+
     setSelected(choice)
 
-    const correct = choice === question.answer
+    const correct =
+      choice === question.answer
+
+    const newKeys = correct
+      ? Math.min(6, keys + 1)
+      : Math.max(0, keys - 1)
 
     playSound(correct, muted)
 
-    const nextKeys = correct
-      ? keys + 1
-      : Math.max(0, keys - 1)
-
-    setKeys(nextKeys)
+    setKeys(newKeys)
 
     setFeedback(
       correct
-        ? '🔑 You found a golden key!'
-        : `💀 A trap! The answer is ${question.answer}.`
+        ? '🔑 Correct! You found a golden key!'
+        : `❌ The answer is ${question.answer}.`
     )
 
     timer.current = setTimeout(() => {
-      if (nextKeys >= 6) {
+      if (newKeys === 6) {
         setFinished(true)
         return
       }
 
-      setIndex(old => old + 1)
+      setIndex(previous => previous + 1)
       setSelected(null)
+
+      setFeedback(
+        'Keep exploring the island!'
+      )
+
       locked.current = false
     }, 1500)
   }
@@ -790,47 +1227,68 @@ function TreasureGame({
     <div className="cg-treasure-game">
 
       <div className="cg-key-counter">
-        {Array.from({ length: 6 }, (_, i) => (
-          <span
-            key={i}
-            className={
-              i < keys ? 'cg-key-found' : 'cg-key-empty'
-            }
-          >
-            🔑
-          </span>
-        ))}
 
-        <strong>{keys}/6 Keys</strong>
+        {Array.from(
+          { length: 6 },
+          (_, i) => (
+            <span
+              key={i}
+              className={
+                i < keys
+                  ? 'cg-key-found'
+                  : 'cg-key-empty'
+              }
+            >
+              🔑
+            </span>
+          )
+        )}
+
       </div>
+
+      <h2 style={{ textAlign: 'center' }}>
+        Golden Keys: {keys}/6
+      </h2>
 
       <div className="cg-island">
         <div className="cg-island-land">
 
-          {locations.map(([icon, name], i) => (
-            <div
-              key={name}
-              className={`cg-location ${
-                i < keys ? 'cg-unlocked' : ''
-              } ${
-                i === keys ? 'cg-location-active' : ''
-              }`}
-            >
-              <div className="cg-location-icon">
-                {icon}
+          {locations.map(
+            ([emoji, name], i) => (
+              <div
+                key={name}
+                className={`cg-location ${
+                  i < keys
+                    ? 'cg-unlocked'
+                    : ''
+                } ${
+                  i === keys
+                    ? 'cg-active-location'
+                    : ''
+                }`}
+              >
+
+                <div
+                  className="cg-location-icon"
+                  style={{ fontSize: '50px' }}
+                >
+                  {emoji}
+                </div>
+
+                <strong>{name}</strong>
+
+                <span>
+                  {i < keys
+                    ? '🔑'
+                    : i === keys
+                      ? '🧑‍🚀'
+                      : '🔒'}
+                </span>
+
               </div>
+            )
+          )}
 
-              <strong>{name}</strong>
-
-              <span>
-                {i < keys
-                  ? '🔑'
-                  : i === keys
-                  ? '🧑‍🚀'
-                  : '🔒'}
-              </span>
-            </div>
-          ))}
         </div>
       </div>
 
@@ -840,17 +1298,16 @@ function TreasureGame({
 
       <QuestionCard
         question={question}
-        selected={selected}
-        locked={selected !== null}
         onAnswer={answer}
+        selected={selected}
+        locked={selected !== null || finished}
       />
 
-      <button
-        className="cg-restart"
-        onClick={restart}
-      >
-        ↻ Restart Adventure
-      </button>
+      <div className="cg-action-row">
+        <button onClick={restart}>
+          🔄 Restart Adventure
+        </button>
+      </div>
 
       {finished && (
         <GameCelebration
@@ -860,6 +1317,7 @@ function TreasureGame({
           onBack={onBack}
         />
       )}
+
     </div>
   )
 }
@@ -873,144 +1331,104 @@ function MoleGame({
   muted,
   onBack
 }) {
-  const [questions, setQuestions] =
-    useState(() => makeQuestions(topicId))
+  const game = useQuestionRound(
+    topicId,
+    muted,
+    10
+  )
 
-  const [index, setIndex] = useState(0)
-  const [score, setScore] = useState(0)
-  const [selected, setSelected] = useState(null)
-  const [finished, setFinished] = useState(false)
-
-  const [feedback, setFeedback] =
-    useState('Catch the correct mole!')
-
-  const timer = useRef(null)
-  const locked = useRef(false)
-
-  const question =
-    questions[index % questions.length]
-
-  useEffect(() => {
-    return () => clearTimeout(timer.current)
-  }, [])
-
-  function restart() {
-    clearTimeout(timer.current)
-    locked.current = false
-
-    setQuestions(makeQuestions(topicId))
-    setIndex(0)
-    setScore(0)
-    setSelected(null)
-    setFinished(false)
-    setFeedback('Catch the correct mole!')
-  }
-
-  function whack(choice) {
-    if (locked.current) return
-
-    locked.current = true
-    setSelected(choice)
-
-    const correct = choice === question.answer
-
-    playSound(correct, muted)
-
-    if (correct) {
-      setScore(old => old + 1)
-      setFeedback('🔨 Excellent! You got it!')
-    } else {
-      setFeedback(
-        `The correct answer is ${question.answer}.`
-      )
-    }
-
-    timer.current = setTimeout(() => {
-      if (index >= 9) {
-        setFinished(true)
-        return
-      }
-
-      setIndex(old => old + 1)
-      setSelected(null)
-      setFeedback('Catch the correct mole!')
-      locked.current = false
-    }, 1400)
-  }
+  if (!game.question) return null
 
   return (
     <div className="cg-mole-game">
 
       <div className="cg-score-bar">
-        <span>Question {index + 1}/10</span>
-        <span>⭐ Score: {score}</span>
+
+        <strong>
+          Question {game.index + 1}/{game.total}
+        </strong>
+
+        <strong>
+          ⭐ Score: {game.score}
+        </strong>
+
       </div>
 
       <h2 className="cg-big-question">
-        {question.prompt}
+        {game.question.prompt}
       </h2>
 
+      <QuestionPicture
+        picture={game.question.picture}
+      />
+
       <div className="cg-mole-field">
-        {question.choices.map((choice, i) => (
-          <button
-            key={`${index}-${choice}`}
-            className="cg-mole-hole"
-            disabled={selected !== null}
-            onClick={() => whack(choice)}
-          >
-            <div
-              className={`cg-mole ${
-                selected === choice
-                  ? 'cg-mole-hit'
-                  : ''
-              }`}
-              style={{
-                animationDelay: `${i * -0.6}s`
-              }}
+
+        {game.question.choices.map(
+          (choice, i) => (
+            <button
+              key={`${game.index}-${i}`}
+              className="cg-mole-hole"
+              disabled={
+                game.selected !== null ||
+                game.finished
+              }
+              onClick={() =>
+                game.answer(choice)
+              }
             >
-              <div className="cg-mole-ears">
-                <span />
-                <span />
+
+              <div
+                className={`cg-mole ${
+                  game.selected === choice
+                    ? 'cg-mole-hit'
+                    : ''
+                }`}
+                style={{
+                  animationDelay: `${i * -0.6}s`
+                }}
+              >
+
+                <span className="cg-mole-ear ear-left" />
+                <span className="cg-mole-ear ear-right" />
+
+                <span className="cg-mole-eye eye-left" />
+                <span className="cg-mole-eye eye-right" />
+
+                <span className="cg-mole-nose" />
+                <span className="cg-mole-mouth" />
+
               </div>
 
-              <div className="cg-mole-eyes">
-                <span />
-                <span />
-              </div>
+              <strong className="cg-mole-word">
+                {choice}
+              </strong>
 
-              <div className="cg-mole-nose" />
+            </button>
+          )
+        )}
 
-              <div className="cg-mole-mouth">
-                ᴗ
-              </div>
-            </div>
-
-            <strong className="cg-mole-word">
-              {choice}
-            </strong>
-          </button>
-        ))}
       </div>
 
       <div className="cg-feedback">
-        {feedback}
+        {game.feedback}
       </div>
 
-      <button
-        className="cg-restart"
-        onClick={restart}
-      >
-        ↻ Restart
-      </button>
+      <div className="cg-action-row">
+        <button onClick={game.restart}>
+          🔄 Restart
+        </button>
+      </div>
 
-      {finished && (
+      {game.finished && (
         <GameCelebration
-          title="Mole Master!"
-          message={`You scored ${score} out of 10!`}
-          onRestart={restart}
+          title="Fantastic Work!"
+          message={`You scored ${game.score} out of ${game.total}!`}
+          onRestart={game.restart}
           onBack={onBack}
         />
       )}
+
     </div>
   )
 }
@@ -1024,7 +1442,14 @@ function MemoryGame({
   muted,
   onBack
 }) {
-  const topic = calendarTopics[topicId]
+  const topic = allTopics[topicId]
+
+  const vocabulary =
+    topic.type === 'vocabulary'
+
+  const [pairCount, setPairCount] = useState(
+    vocabulary ? 8 : topic.items.length
+  )
 
   const [cards, setCards] = useState([])
   const [opened, setOpened] = useState([])
@@ -1032,87 +1457,101 @@ function MemoryGame({
   const [moves, setMoves] = useState(0)
   const [finished, setFinished] = useState(false)
 
-  const [feedback, setFeedback] =
-    useState('Find the matching pairs!')
+  const [feedback, setFeedback] = useState(
+    'Find the matching pairs!'
+  )
 
   const timer = useRef(null)
   const locked = useRef(false)
 
-  function restart() {
+  function restart(count = pairCount) {
     clearTimeout(timer.current)
+
     locked.current = false
 
-    const newCards = topic.items.flatMap(
-      (word, i) => [
-        {
-          id: `word-${i}`,
-          pair: i,
-          text: word
-        },
-        {
-          id: `position-${i}`,
-          pair: i,
-          text: `${ordinal(i + 1)} ${topic.unit}`
-        }
-      ]
-    )
+    let newCards = makeMemoryCards(topicId)
+
+    if (vocabulary) {
+      const selectedPairs = shuffle(
+        topic.items.map((_, i) => i)
+      ).slice(0, count)
+
+      newCards = newCards.filter(
+        card => selectedPairs.includes(card.pair)
+      )
+    }
 
     setCards(shuffle(newCards))
     setOpened([])
     setMatched([])
     setMoves(0)
     setFinished(false)
-    setFeedback('Find the matching pairs!')
+
+    setFeedback(
+      vocabulary
+        ? 'Match each picture to its word!'
+        : 'Find the matching pairs!'
+    )
   }
 
   useEffect(() => {
-    restart()
+    restart(pairCount)
 
     return () => clearTimeout(timer.current)
-  }, [topicId])
+  }, [topicId, pairCount])
 
   function flip(card) {
     if (
       locked.current ||
+      finished ||
       opened.includes(card.id) ||
       matched.includes(card.pair)
-    ) {
-      return
-    }
+    ) return
 
-    const next = [...opened, card.id]
+    const newOpened = [
+      ...opened,
+      card.id
+    ]
 
-    setOpened(next)
+    setOpened(newOpened)
 
-    if (next.length !== 2) return
+    if (newOpened.length < 2) return
 
     locked.current = true
-    setMoves(old => old + 1)
+
+    setMoves(previous => previous + 1)
 
     const first = cards.find(
-      item => item.id === next[0]
+      item => item.id === newOpened[0]
     )
 
-    const correct = first.pair === card.pair
+    const correct =
+      first.pair === card.pair
 
     playSound(correct, muted)
 
     if (correct) {
-      const updated = [...matched, card.pair]
-
-      setFeedback('🎉 You found a matching pair!')
+      setFeedback('🎉 A perfect match!')
 
       timer.current = setTimeout(() => {
-        setMatched(updated)
+        const newMatched = [
+          ...matched,
+          card.pair
+        ]
+
+        setMatched(newMatched)
         setOpened([])
+
         locked.current = false
 
-        if (updated.length === topic.items.length) {
+        if (
+          newMatched.length === cards.length / 2
+        ) {
           setFinished(true)
         }
       }, 600)
     } else {
-      setFeedback('Try another pair!')
+      setFeedback('❌ Not a match. Try again!')
 
       timer.current = setTimeout(() => {
         setOpened([])
@@ -1124,27 +1563,59 @@ function MemoryGame({
   return (
     <div className="cg-memory-game">
 
-      <div className="cg-score-bar">
-        <span>
-          Pairs: {matched.length}/{topic.items.length}
-        </span>
+      {vocabulary && (
+        <div className="cg-action-row">
 
-        <span>Moves: {moves}</span>
+          {[6, 8, 12, 16].map(count => (
+            <button
+              key={count}
+              className={
+                pairCount === count
+                  ? 'cg-active'
+                  : ''
+              }
+              onClick={() =>
+                setPairCount(count)
+              }
+            >
+              {count} Pairs
+            </button>
+          ))}
+
+        </div>
+      )}
+
+      <div className="cg-score-bar">
+
+        <strong>
+          Pairs: {matched.length}/{cards.length / 2}
+        </strong>
+
+        <strong>
+          Moves: {moves}
+        </strong>
+
+      </div>
+
+      <div className="cg-feedback">
+        {feedback}
       </div>
 
       <div
         className={`cg-memory-grid ${
-          topicId === 'months'
+          cards.length >= 24
             ? 'cg-month-memory'
             : ''
         }`}
       >
+
         {cards.map(card => {
           const isMatched =
             matched.includes(card.pair)
 
           const isOpen =
-            opened.includes(card.id) || isMatched
+            opened.includes(card.id) ||
+            isMatched
 
           return (
             <button
@@ -1154,48 +1625,65 @@ function MemoryGame({
               } ${
                 isMatched ? 'cg-card-matched' : ''
               }`}
+              disabled={
+                isMatched ||
+                isOpen ||
+                finished
+              }
               onClick={() => flip(card)}
-              disabled={isMatched}
+              aria-label={
+                isOpen
+                  ? card.text
+                  : 'Hidden memory card'
+              }
             >
-              <div className="cg-card-inner">
-                <div className="cg-card-back">
+
+              <div className="cg-memory-inner">
+
+                <div className="cg-memory-back">
                   ?
                 </div>
 
-                <div className="cg-card-front">
+                <div
+                  className="cg-memory-front"
+                  style={{
+                    fontSize: card.isPicture
+                      ? '55px'
+                      : undefined
+                  }}
+                >
                   {card.text}
                 </div>
+
               </div>
+
             </button>
           )
         })}
+
       </div>
 
-      <div className="cg-feedback">
-        {feedback}
+      <div className="cg-action-row">
+        <button onClick={() => restart()}>
+          🔄 Shuffle and Restart
+        </button>
       </div>
-
-      <button
-        className="cg-restart"
-        onClick={restart}
-      >
-        ↻ Shuffle and Restart
-      </button>
 
       {finished && (
         <GameCelebration
-          title="Memory Champion!"
+          title="Memory Master!"
           message={`You found every pair in ${moves} moves!`}
-          onRestart={restart}
+          onRestart={() => restart()}
           onBack={onBack}
         />
       )}
+
     </div>
   )
 }
 
 // ==========================================
-// GAME ENGINE REGISTRY
+// ALL GAME COMPONENTS
 // ==========================================
 
 const gameComponents = {
@@ -1211,25 +1699,32 @@ const gameComponents = {
 // HOMEPAGE GAME CARDS
 // ==========================================
 
-export function CalendarGameCards({ onPlay }) {
+export function CalendarGameCards({
+  onPlay
+}) {
   return (
     <>
-      {Object.entries(calendarTopics).flatMap(
+
+      {Object.entries(allTopics).flatMap(
         ([topicId, topic]) =>
           gameFormats.map(format => (
+
             <article
               className="game-card"
               key={`${topicId}-${format.id}`}
             >
+
               <div className="game-icon">
-                {format.icon}
+                {format.icon}{topic.icon}
               </div>
 
               <span className="game-category">
                 {topic.title.toUpperCase()}
               </span>
 
-              <h3>{format.title}</h3>
+              <h3>
+                {getGameTitle(format, topicId)}
+              </h3>
 
               <h4>{topic.title}</h4>
 
@@ -1243,15 +1738,18 @@ export function CalendarGameCards({ onPlay }) {
               >
                 Play now →
               </button>
+
             </article>
+
           ))
       )}
+
     </>
   )
 }
 
 // ==========================================
-// MAIN CALENDAR GAME PAGE
+// MAIN GAME PAGE
 // ==========================================
 
 export default function CalendarGames({
@@ -1260,19 +1758,23 @@ export default function CalendarGames({
   onBack
 }) {
   const [game, setGame] = useState(
-    initialGame || 'race'
+    gameComponents[initialGame]
+      ? initialGame
+      : 'race'
   )
 
   const [topicId, setTopicId] = useState(
-    initialTopic || 'days'
+    allTopics[initialTopic]
+      ? initialTopic
+      : 'days'
   )
 
   const [muted, setMuted] = useState(false)
-
-  const [gameVersion, setGameVersion] =
-    useState(0)
+  const [gameVersion, setGameVersion] = useState(0)
 
   const pageRef = useRef(null)
+
+  const topic = allTopics[topicId]
 
   const format = gameFormats.find(
     item => item.id === game
@@ -1280,7 +1782,7 @@ export default function CalendarGames({
 
   const GameComponent = gameComponents[game]
 
-  async function fullscreen() {
+  async function toggleFullscreen() {
     try {
       if (document.fullscreenElement) {
         await document.exitFullscreen()
@@ -1288,13 +1790,36 @@ export default function CalendarGames({
         await pageRef.current?.requestFullscreen()
       }
     } catch {
-      // Fullscreen may be unavailable.
+      // Fullscreen may not be supported.
     }
   }
 
-  function changeGame(nextGame) {
-    setGame(nextGame)
-    setGameVersion(old => old + 1)
+  function changeGame(newGame) {
+    if (newGame === game) return
+
+    setGame(newGame)
+
+    setGameVersion(
+      previous => previous + 1
+    )
+  }
+
+  function changeTopic(newTopic) {
+    if (newTopic === topicId) return
+
+    setTopicId(newTopic)
+
+    setGameVersion(
+      previous => previous + 1
+    )
+  }
+
+  function goHome() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {})
+    }
+
+    onBack()
   }
 
   return (
@@ -1302,84 +1827,120 @@ export default function CalendarGames({
       className="cg-page"
       ref={pageRef}
     >
+
+      {/* TOP TOOLBAR */}
+
       <div className="cg-toolbar">
-        <button onClick={onBack}>
-          ← Back to Games
+
+        <button onClick={goHome}>
+          ← All Games
         </button>
 
-        <div className="cg-toolbar-right">
+        <div className="cg-action-row">
+
           <button
-            onClick={() => setMuted(old => !old)}
+            onClick={() =>
+              setMuted(previous => !previous)
+            }
           >
-            {muted ? '🔇 Muted' : '🔊 Sound'}
+            {muted
+              ? '🔇 Sound Off'
+              : '🔊 Sound On'}
           </button>
 
-          <button onClick={fullscreen}>
+          <button onClick={toggleFullscreen}>
             ⛶ Fullscreen
           </button>
+
         </div>
+
       </div>
 
+      {/* GAME HEADER */}
+
       <header className="cg-header">
+
         <span>ENGLISH GAME HUB</span>
 
         <h1>
-          {format.icon} {format.title}
+          {format.icon}{' '}
+          {getGameTitle(format, topicId)}
         </h1>
 
         <h2>
-          {calendarTopics[topicId].title}
+          {topic.icon} {topic.title}
         </h2>
+
       </header>
 
+      {/* TOPIC SELECTOR */}
+
       <div className="cg-topic-switch">
-        {Object.entries(calendarTopics).map(
-          ([id, topic]) => (
+
+        {Object.entries(allTopics).map(
+          ([id, item]) => (
             <button
               key={id}
               className={
-                topicId === id ? 'cg-active' : ''
+                topicId === id
+                  ? 'cg-active'
+                  : ''
               }
-              onClick={() => {
-                setTopicId(id)
-                setGameVersion(old => old + 1)
-              }}
+              onClick={() => changeTopic(id)}
             >
-              {topic.icon} {topic.title}
+              {item.icon} {item.title}
             </button>
           )
         )}
+
       </div>
 
+      {/* GAME SELECTOR */}
+
       <div className="cg-format-switch">
+
         {gameFormats.map(item => (
           <button
             key={item.id}
             className={
-              game === item.id ? 'cg-active' : ''
+              game === item.id
+                ? 'cg-active'
+                : ''
             }
             onClick={() => changeGame(item.id)}
           >
-            {item.icon} {item.title}
+            {item.icon}{' '}
+            {getGameTitle(item, topicId)}
           </button>
         ))}
+
       </div>
 
+      {/* ACTIVE GAME */}
+
       <div className="cg-game-container">
+
         <GameComponent
           key={`${game}-${topicId}-${gameVersion}`}
           topicId={topicId}
           muted={muted}
-          onBack={onBack}
+          onBack={goHome}
         />
+
       </div>
 
+      {/* LEARNING NOTES */}
+
       {topicId === 'days' && (
-        <p className="cg-calendar-note">
-          This game uses Monday as the first day
-          of the week.
+        <p
+          className="cg-learning-note"
+          style={{ textAlign: 'center' }}
+        >
+          📅 Monday is used as the first day
+          of the week in these games.
         </p>
       )}
+
     </main>
   )
 }

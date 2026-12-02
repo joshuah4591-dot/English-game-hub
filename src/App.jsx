@@ -4,7 +4,7 @@ import './App.css'
 import CalendarGames, {
   CalendarGameCards
 } from './CalendarGames'
-
+import { makeVocabularyBoard } from './CalendarQuestions'
 // ==========================================
 // SHAPE LIBRARY
 // ==========================================
@@ -235,7 +235,9 @@ function makeShapeGame(title, subtitle, mode, sequence) {
 // ==========================================
 
 const gameTopics = {
+  fruit: makeVocabularyBoard('fruit'),
 
+  vegetables: makeVocabularyBoard('vegetables'),
   // ========================================
   // GAME 1: PAST TENSE
   // ========================================
@@ -1900,6 +1902,67 @@ if (page === 'calendar') {
                   Play now →
                 </button>
               </article>
+
+{/* GAME 10: FRUIT */}
+
+<article className="game-card">
+
+  <div className="game-icon">
+    🍎🍌🍉
+  </div>
+
+  <span className="game-category">
+    VOCABULARY
+  </span>
+
+  <h3>Snakes & Ladders</h3>
+  <h4>Fruit</h4>
+
+  <p>
+    Roll the dice and name the fruit!
+    Learn 16 different fruits while
+    exploring the board.
+  </p>
+
+  <button
+    className="play-button"
+    onClick={() => startGame('fruit')}
+  >
+    Play now →
+  </button>
+
+</article>
+
+{/* GAME 11: VEGETABLES */}
+
+<article className="game-card">
+
+  <div className="game-icon">
+    🥕🥦🥔
+  </div>
+
+  <span className="game-category">
+    VOCABULARY
+  </span>
+
+  <h3>Snakes & Ladders</h3>
+  <h4>Vegetables</h4>
+
+  <p>
+    Roll the dice and name the vegetable!
+    Practise 16 different vegetables
+    while climbing ladders and avoiding snakes.
+  </p>
+
+  <button
+    className="play-button"
+    onClick={() => startGame('vegetables')}
+  >
+    Play now →
+  </button>
+
+</article>
+
               <CalendarGameCards onPlay={startCalendarGame} />
 
               {/* FUTURE GAMES */}
