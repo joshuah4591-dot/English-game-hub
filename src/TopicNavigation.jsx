@@ -29,7 +29,8 @@ const categories = [
       'Fruit',
       'Vegetables',
       'Weather',
-      'Seasons'
+      'Seasons',
+      'Places Around Town'
     ]
   },
   {

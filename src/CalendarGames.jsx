@@ -1,4 +1,10 @@
 import {
+  isPlacesTopic,
+  makePlacesMemory,
+  makePlacesTrain
+} from './PlacesQuestions'
+
+import {
   isPhonicsTopic,
   makePhonicsMemory,
   makePhonicsTrain
@@ -818,9 +824,9 @@ function CalendarTrain({
 // ==========================================
 
 function makePictureTrain(topicId) {
-  if (topicId === 'weather') {
+  if (topicId === 'weather' || isPlacesTopic(topicId)) {
     return shuffle(
-      makeQuestions('weather', 'easy')
+      makeQuestions(topicId, 'easy')
     ).slice(0, 6).map(q => ({
       picture: q.picture,
       answer: q.answer,
@@ -1263,7 +1269,9 @@ function GrammarTrain({
 }
 
 function makeSentenceTrainQuestions(topicId, difficulty) {
-  return isWeatherTopic(topicId)
+  return isPlacesTopic(topicId)
+    ? makePlacesTrain(topicId, difficulty)
+    : isWeatherTopic(topicId)
     ? makeWeatherTrain(topicId, difficulty)
     : makeTenseSentences(topicId, difficulty)
 }
@@ -1718,12 +1726,12 @@ function TrainGame(props) {
     return <PhonicsTrain {...props} />
   }
   if (
-    props.topicId === 'weather' &&
+    (props.topicId === 'weather' || isPlacesTopic(props.topicId)) &&
     props.difficulty === 'easy'
   ) {
     return <VocabularyTrain {...props} />
   }
-  if (isTenseTopic(props.topicId) || isWeatherTopic(props.topicId)) {
+  if (isTenseTopic(props.topicId) || isWeatherTopic(props.topicId) || isPlacesTopic(props.topicId)) {
     return <SentenceTrain {...props} />
   }
   const topic = allTopics[props.topicId]
@@ -2207,13 +2215,14 @@ const grammar =
 
 const tense = isTenseTopic(topicId)
 const weather = isWeatherTopic(topicId)
+const places = isPlacesTopic(topicId)
   const phonics = isPhonicsTopic(topicId)
 
 const adjustablePairs =
   vocabulary || grammar
 
   const [pairCount, setPairCount] = useState(
-  weather
+  weather || places
     ? (topicId === 'seasons' ? 4 : difficulty === 'easy' ? 6 : difficulty === 'hard' ? 16 : 10)
     : tense
       ? (difficulty === 'easy' ? 6 : difficulty === 'hard' ? 16 : 10)
@@ -2240,6 +2249,8 @@ const adjustablePairs =
 
     let newCards = phonics
       ? makePhonicsMemory(topicId, difficulty)
+      : places
+      ? makePlacesMemory(topicId, difficulty)
       : weather
       ? makeWeatherMemory(topicId, difficulty)
       : tense
@@ -2702,7 +2713,7 @@ export default function CalendarGames({
 
       </div>
 
-      {(isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId)) && (
+      {(isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
         <div className="cg-action-row">
           {difficultyLevels.map(level => (
             <button

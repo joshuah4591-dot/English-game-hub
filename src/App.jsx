@@ -1,3 +1,8 @@
+import {
+  isPlacesTopic,
+  makePlacesBoard
+} from './PlacesQuestions'
+
 import TopicNavigation from './TopicNavigation'
 import {
   isPhonicsTopic,
@@ -1152,6 +1157,7 @@ export default function App() {
     'Comparatives & Superlatives': 'comparatives',
     'Present Simple': 'presentSimple',
     'Present Continuous': 'presentContinuous',
+    'Places Around Town': 'placesAroundTown',
     'Weather': 'weather',
     'Seasons': 'seasons',
     'Basic Phonics': 'basicPhonics',
@@ -1175,7 +1181,7 @@ function startCalendarGame(game, topic) {
   const [difficulty, setDifficulty] = useState('mixed')
   const [tenseBoard, setTenseBoard] = useState(null)
 
-  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType))
+  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType))
     ? tenseBoard
     : gameTopics[gameType]
 
@@ -1267,7 +1273,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty('mixed')
 
-    if (isPhonicsTopic(type)) {
+    if (isPlacesTopic(type)) {
+      setTenseBoard(makePlacesBoard(type, 'mixed'))
+    } else if (isPhonicsTopic(type)) {
       setTenseBoard(makePhonicsBoard(type, 'mixed'))
     } else if (isWeatherTopic(type)) {
       setTenseBoard(makeWeatherBoard(type, 'mixed'))
@@ -1287,7 +1295,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty(level)
     setTenseBoard(
-      isPhonicsTopic(gameType)
+      isPlacesTopic(gameType)
+        ? makePlacesBoard(gameType, level)
+        : isPhonicsTopic(gameType)
         ? makePhonicsBoard(gameType, level)
         : isWeatherTopic(gameType)
         ? makeWeatherBoard(gameType, level)
@@ -2163,6 +2173,31 @@ if (page === 'calendar') {
 </article>
 )}
 
+{selectedTopic === 'Places Around Town' && (
+  <article className="game-card">
+    <div className="game-icon">🐍🏙️</div>
+
+    <span className="game-category">
+      VOCABULARY
+    </span>
+
+    <h3>Snakes &amp; Ladders</h3>
+    <h4>Places Around Town</h4>
+
+    <p>
+      Explore the town with pictures,
+      descriptions and everyday situations.
+    </p>
+
+    <button
+      className="play-button"
+      onClick={() => startGame('placesAroundTown')}
+    >
+      Play now
+    </button>
+  </article>
+)}
+
 {selectedTopic === 'Weather' && (
 <article className="game-card">
   <div className="game-icon">🐍☀️</div>
@@ -2406,7 +2441,7 @@ if (page === 'calendar') {
             </div>
           </div>
 
-          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType)) && (
+          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType)) && (
   <div
     className="cg-page"
     style={{
@@ -2667,7 +2702,7 @@ if (page === 'calendar') {
               <section
   className="question-panel"
   style={
-    (isWeatherTopic(gameType) || isPhonicsTopic(gameType)) &&
+    (isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType)) &&
     question !== null &&
     !answerPopup &&
     topic.sentences?.[question - 1]
@@ -2707,7 +2742,7 @@ if (page === 'calendar') {
                     </p>
 
                     <div className="challenge-word">
-                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType)) &&
+                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType)) &&
                        topic.sentences?.[question - 1] ? (
                         <>
                           {(topic.pictures?.[question - 1] ||
