@@ -1,4 +1,10 @@
 import {
+  prepositionTopics,
+  isPrepositionTopic,
+  makePrepositionQuestions
+} from './PrepositionQuestions'
+
+import {
   placesTopics,
   isPlacesTopic,
   makePlacesQuestions
@@ -285,6 +291,10 @@ export function makeQuestions(topicId, difficulty = 'mixed') {
   if (isPhonicsTopic(topicId)) {
     return makePhonicsQuestions(topicId, difficulty)
   }
+  if (isPrepositionTopic(topicId)) {
+    return makePrepositionQuestions(topicId, difficulty)
+  }
+
   if (isPlacesTopic(topicId)) {
     return makePlacesQuestions(topicId, difficulty)
   }
@@ -772,5 +782,6 @@ export const allTopics = {
   ...tenseTopics,
   ...weatherTopics,
   ...phonicsTopics,
-  ...placesTopics
+  ...placesTopics,
+  ...prepositionTopics
 }

@@ -9,6 +9,7 @@ const categories = [
       'Present Simple',
       'Present Continuous',
       'Gerunds & Infinitives',
+      'Prepositions of Place',
       'Comparatives & Superlatives'
     ]
   },

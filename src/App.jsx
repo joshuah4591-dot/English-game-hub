@@ -1,4 +1,9 @@
 import {
+  isPrepositionTopic,
+  makePrepositionBoard
+} from './PrepositionQuestions'
+
+import {
   isPlacesTopic,
   makePlacesBoard
 } from './PlacesQuestions'
@@ -1157,6 +1162,7 @@ export default function App() {
     'Comparatives & Superlatives': 'comparatives',
     'Present Simple': 'presentSimple',
     'Present Continuous': 'presentContinuous',
+    'Prepositions of Place': 'prepositionsOfPlace',
     'Places Around Town': 'placesAroundTown',
     'Weather': 'weather',
     'Seasons': 'seasons',
@@ -1181,7 +1187,7 @@ function startCalendarGame(game, topic) {
   const [difficulty, setDifficulty] = useState('mixed')
   const [tenseBoard, setTenseBoard] = useState(null)
 
-  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType))
+  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType))
     ? tenseBoard
     : gameTopics[gameType]
 
@@ -1273,7 +1279,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty('mixed')
 
-    if (isPlacesTopic(type)) {
+    if (isPrepositionTopic(type)) {
+      setTenseBoard(makePrepositionBoard(type, 'mixed'))
+    } else if (isPlacesTopic(type)) {
       setTenseBoard(makePlacesBoard(type, 'mixed'))
     } else if (isPhonicsTopic(type)) {
       setTenseBoard(makePhonicsBoard(type, 'mixed'))
@@ -1295,7 +1303,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty(level)
     setTenseBoard(
-      isPlacesTopic(gameType)
+      isPrepositionTopic(gameType)
+        ? makePrepositionBoard(gameType, level)
+        : isPlacesTopic(gameType)
         ? makePlacesBoard(gameType, level)
         : isPhonicsTopic(gameType)
         ? makePhonicsBoard(gameType, level)
@@ -2173,6 +2183,25 @@ if (page === 'calendar') {
 </article>
 )}
 
+{selectedTopic === 'Prepositions of Place' && (
+  <article className="game-card">
+    <div className="game-icon">🐍📦</div>
+    <span className="game-category">GRAMMAR</span>
+    <h3>Snakes &amp; Ladders</h3>
+    <h4>Prepositions of Place</h4>
+    <p>
+      Explore object positions and town maps
+      with illustrated questions.
+    </p>
+    <button
+      className="play-button"
+      onClick={() => startGame('prepositionsOfPlace')}
+    >
+      Play now
+    </button>
+  </article>
+)}
+
 {selectedTopic === 'Places Around Town' && (
   <article className="game-card">
     <div className="game-icon">🐍🏙️</div>
@@ -2441,7 +2470,7 @@ if (page === 'calendar') {
             </div>
           </div>
 
-          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType)) && (
+          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType)) && (
   <div
     className="cg-page"
     style={{
@@ -2702,7 +2731,7 @@ if (page === 'calendar') {
               <section
   className="question-panel"
   style={
-    (isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType)) &&
+    (isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType)) &&
     question !== null &&
     !answerPopup &&
     topic.sentences?.[question - 1]
@@ -2742,7 +2771,7 @@ if (page === 'calendar') {
                     </p>
 
                     <div className="challenge-word">
-                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType)) &&
+                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType)) &&
                        topic.sentences?.[question - 1] ? (
                         <>
                           {(topic.pictures?.[question - 1] ||
@@ -2753,8 +2782,23 @@ if (page === 'calendar') {
                               textAlign: 'center',
                               marginBottom: '15px'
                             }}>
-                              {topic.pictures?.[question - 1] ||
- topic.sentences[question - 1].split(' ')[0]}
+                              {isPrepositionTopic(gameType) ? (
+  <img
+    src={topic.pictures?.[question - 1]}
+    alt="Position illustration"
+    style={{
+      display: 'block',
+      width: '100%',
+      maxWidth: '540px',
+      maxHeight: '32vh',
+      objectFit: 'contain',
+      margin: '0 auto'
+    }}
+  />
+) : (
+  topic.pictures?.[question - 1] ||
+  topic.sentences[question - 1].split(' ')[0]
+)}
                             </div>
                           )}
 
@@ -2765,7 +2809,7 @@ if (page === 'calendar') {
                           }}>
                             {topic.sentences[question - 1]
                               .replace(
-  topic.pictures?.[question - 1]
+  topic.pictures?.[question - 1] && !isPrepositionTopic(gameType)
     ? /^\S+ /
     : /^(\S+) (?=What does this picture show\?|Which season does this picture represent\?)/,
   ''

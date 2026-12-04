@@ -1,4 +1,10 @@
 import {
+  isPrepositionTopic,
+  makePrepositionMemory,
+  makePrepositionTrain
+} from './PrepositionQuestions'
+
+import {
   isPlacesTopic,
   makePlacesMemory,
   makePlacesTrain
@@ -96,7 +102,7 @@ function playSound(correct, muted) {
 function getGameTitle(format, topicId) {
   const type = allTopics[topicId]?.type
 
-  if (type === 'grammar' || type === 'tense' || type === 'weather' || type === 'phonics') {
+  if (type === 'grammar' || type === 'tense' || type === 'weather' || type === 'phonics' || type === 'prepositions') {
     if (format.id === 'race') {
       return 'Grammar Race'
     }
@@ -125,6 +131,24 @@ function getGameTitle(format, topicId) {
 
 function QuestionPicture({ picture }) {
   if (!picture) return null
+
+  if (typeof picture === 'string' &&
+      picture.startsWith('data:image/svg+xml')) {
+    return (
+      <img
+        src={picture}
+        alt="Position illustration"
+        style={{
+          display: 'block',
+          width: '100%',
+          maxWidth: '480px',
+          maxHeight: '300px',
+          objectFit: 'contain',
+          margin: '12px auto'
+        }}
+      />
+    )
+  }
 
   return (
     <div
@@ -1269,7 +1293,9 @@ function GrammarTrain({
 }
 
 function makeSentenceTrainQuestions(topicId, difficulty) {
-  return isPlacesTopic(topicId)
+  return isPrepositionTopic(topicId)
+    ? makePrepositionTrain(topicId, difficulty)
+    : isPlacesTopic(topicId)
     ? makePlacesTrain(topicId, difficulty)
     : isWeatherTopic(topicId)
     ? makeWeatherTrain(topicId, difficulty)
@@ -1731,7 +1757,7 @@ function TrainGame(props) {
   ) {
     return <VocabularyTrain {...props} />
   }
-  if (isTenseTopic(props.topicId) || isWeatherTopic(props.topicId) || isPlacesTopic(props.topicId)) {
+  if (isPrepositionTopic(props.topicId) || isTenseTopic(props.topicId) || isWeatherTopic(props.topicId) || isPlacesTopic(props.topicId)) {
     return <SentenceTrain {...props} />
   }
   const topic = allTopics[props.topicId]
@@ -2247,7 +2273,9 @@ const adjustablePairs =
 
     locked.current = false
 
-    let newCards = phonics
+    let newCards = isPrepositionTopic(topicId)
+      ? makePrepositionMemory(topicId, difficulty)
+      : phonics
       ? makePhonicsMemory(topicId, difficulty)
       : places
       ? makePlacesMemory(topicId, difficulty)
@@ -2443,7 +2471,18 @@ const adjustablePairs =
                       : undefined
                   }}
                 >
-                  {card.text}
+                  {typeof card.text === 'string' &&
+ card.text.startsWith('data:image/svg+xml') ? (
+  <img
+    src={card.text}
+    alt="Position illustration"
+    style={{
+      width: '100%',
+      height: '100%',
+      objectFit: 'contain'
+    }}
+  />
+) : card.text}
                 </div>
 
               </div>
@@ -2713,7 +2752,7 @@ export default function CalendarGames({
 
       </div>
 
-      {(isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
+      {(isPrepositionTopic(topicId) || isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
         <div className="cg-action-row">
           {difficultyLevels.map(level => (
             <button
