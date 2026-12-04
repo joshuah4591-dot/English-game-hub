@@ -105,17 +105,17 @@ function shuffleTense(array) {
 }
 
 const subjects = [
-  { text: 'I', singular: false, be: 'am' },
-  { text: 'You', singular: false, be: 'are' },
-  { text: 'He', singular: true, be: 'is' },
-  { text: 'She', singular: true, be: 'is' },
-  { text: 'We', singular: false, be: 'are' },
-  { text: 'They', singular: false, be: 'are' },
-  { text: 'Tom', singular: true, be: 'is' },
-  { text: 'Anna', singular: true, be: 'is' },
-  { text: 'The children', singular: false, be: 'are' },
-  { text: 'My brother', singular: true, be: 'is' },
-  { text: 'My friends', singular: false, be: 'are' }
+  { text: 'I', singular: false, be: 'am', possessive: 'my' },
+  { text: 'You', singular: false, be: 'are', possessive: 'your' },
+  { text: 'He', singular: true, be: 'is', possessive: 'his' },
+  { text: 'She', singular: true, be: 'is', possessive: 'her' },
+  { text: 'We', singular: false, be: 'are', possessive: 'our' },
+  { text: 'They', singular: false, be: 'are', possessive: 'their' },
+  { text: 'Tom', singular: true, be: 'is', possessive: 'his' },
+  { text: 'Anna', singular: true, be: 'is', possessive: 'her' },
+  { text: 'The children', singular: false, be: 'are', possessive: 'their' },
+  { text: 'My brother', singular: true, be: 'is', possessive: 'his' },
+  { text: 'My friends', singular: false, be: 'are', possessive: 'their' }
 ]
 
 const simpleSignals = [
@@ -132,6 +132,23 @@ const continuousSignals = [
   'at the moment'
 ]
 
+function getSentenceEnding(ending, subject) {
+  return ending
+    .replace('their teeth', `${subject.possessive} teeth`)
+    .replace('their hands', `${subject.possessive} hands`)
+}
+
+function getLowerSubject(name) {
+  if (['I', 'Tom', 'Anna'].includes(name)) {
+    return name
+  }
+
+  return name.toLowerCase()
+}
+
+function capitalise(word) {
+  return word[0].toUpperCase() + word.slice(1)
+}
 
 // ==========================================
 // PRESENT SIMPLE QUESTION GENERATOR
@@ -168,18 +185,11 @@ export function makePresentSimpleQuestions(
 
     const signal = simpleSignals[i % simpleSignals.length]
 
-    const object = ending
-      .replace('their teeth', 'teeth')
-      .replace('their hands', 'hands')
+    const object = getSentenceEnding(ending, subject)
 
-    const lowerSubject = name === 'I'
-      ? 'I'
-      : ['Tom', 'Anna'].includes(name)
-        ? name
-        : name.toLowerCase()
+    const lowerSubject = getLowerSubject(name)
 
-    const capitalAux =
-      auxiliary[0].toUpperCase() + auxiliary.slice(1)
+    const capitalAux = capitalise(auxiliary)
 
     // ======================================
     // EASY QUESTIONS
@@ -287,7 +297,7 @@ export function makePresentSimpleQuestions(
 
     add(
       'hard',
-      `Correct the mistake: ${name} ${wrongVerb} ${object}.`,
+      `Correct the verb: ${name} ${wrongVerb} ${object}.`,
       verb,
       [wrongVerb, ing, `to ${base}`]
     )
@@ -297,11 +307,11 @@ export function makePresentSimpleQuestions(
     add(
       'hard',
       `Make negative: ${name} ${verb} ${object}.`,
-      `${negative} ${base}`,
+      `${name} ${negative} ${base} ${object}.`,
       [
-        `${wrongNegative} ${base}`,
-        `${negative} ${third}`,
-        `${negative} ${ing}`
+        `${name} ${wrongNegative} ${base} ${object}.`,
+        `${name} ${negative} ${third} ${object}.`,
+        `${name} ${negative} ${ing} ${object}.`
       ]
     )
 
@@ -310,14 +320,18 @@ export function makePresentSimpleQuestions(
     add(
       'hard',
       `Make a question: ${name} ${verb} ${object}.`,
-      `${capitalAux} ${lowerSubject} ${base}?`,
+      `${capitalAux} ${lowerSubject} ${base} ${object}?`,
       [
-        `${subject.singular ? 'Do' : 'Does'} ${lowerSubject} ${base}?`,
-        `${capitalAux} ${lowerSubject} ${third}?`,
-        `${capitalAux} ${lowerSubject} ${ing}?`
+        `${subject.singular ? 'Do' : 'Does'} ${lowerSubject} ${base} ${object}?`,
+        `${capitalAux} ${lowerSubject} ${third} ${object}?`,
+        `${capitalAux} ${lowerSubject} ${ing} ${object}?`
       ]
     )
   })
+
+  // ========================================
+  // SIGNAL WORD QUESTIONS
+  // ========================================
 
   const signals = [
     'always',
@@ -333,7 +347,7 @@ export function makePresentSimpleQuestions(
   signals.forEach(signal => {
     add(
       'medium',
-      'Which is a Present Simple signal word?',
+      'Which is a common Present Simple signal word?',
       signal,
       ['yesterday', 'last week', 'two days ago']
     )
@@ -345,7 +359,6 @@ export function makePresentSimpleQuestions(
 
   return shuffleTense(filtered)
 }
-
 
 // ==========================================
 // PRESENT CONTINUOUS QUESTION GENERATOR
@@ -377,18 +390,11 @@ export function makePresentContinuousQuestions(
     const signal =
       continuousSignals[i % continuousSignals.length]
 
-    const object = ending
-      .replace('their teeth', 'teeth')
-      .replace('their hands', 'hands')
+    const object = getSentenceEnding(ending, subject)
 
-    const lowerSubject = name === 'I'
-      ? 'I'
-      : ['Tom', 'Anna'].includes(name)
-        ? name
-        : name.toLowerCase()
+    const lowerSubject = getLowerSubject(name)
 
-    const capitalBe =
-      be[0].toUpperCase() + be.slice(1)
+    const capitalBe = capitalise(be)
 
     const wrongBe =
       be === 'is' ? 'are' : 'is'
@@ -503,7 +509,7 @@ export function makePresentContinuousQuestions(
 
     add(
       'hard',
-      `Correct: ${name} ${wrongBe} ${ing} ${object}.`,
+      `Correct the helping verb: ${name} ${wrongBe} ${ing} ${object}.`,
       be,
       [wrongBe, 'do', 'does']
     )
@@ -513,11 +519,11 @@ export function makePresentContinuousQuestions(
     add(
       'hard',
       `Make negative: ${name} ${be} ${ing} ${object}.`,
-      `${be} not ${ing}`,
+      `${name} ${be} not ${ing} ${object}.`,
       [
-        `${wrongBe} not ${ing}`,
-        `${be} not ${base}`,
-        `does not ${ing}`
+        `${name} ${wrongBe} not ${ing} ${object}.`,
+        `${name} ${be} not ${base} ${object}.`,
+        `${name} does not ${ing} ${object}.`
       ]
     )
 
@@ -528,7 +534,7 @@ export function makePresentContinuousQuestions(
       `Make a question: ${name} ${be} ${ing} ${object}.`,
       `${capitalBe} ${lowerSubject} ${ing} ${object}?`,
       [
-        `${wrongBe[0].toUpperCase() + wrongBe.slice(1)} ${lowerSubject} ${ing} ${object}?`,
+        `${capitalise(wrongBe)} ${lowerSubject} ${ing} ${object}?`,
         `${capitalBe} ${lowerSubject} ${base} ${object}?`,
         `Do ${lowerSubject} ${ing} ${object}?`
       ]
@@ -567,7 +573,6 @@ export function makePresentContinuousQuestions(
 
   return shuffleTense(filtered)
 }
-
 
 // ==========================================
 // SHARED TENSE QUESTION GENERATOR
@@ -697,9 +702,7 @@ export function makeTenseSentences(
 
       const name = subject.text
 
-      const object = ending
-        .replace('their teeth', 'teeth')
-        .replace('their hands', 'hands')
+      const object = getSentenceEnding(ending, subject)
 
       const verb = subject.singular
         ? third

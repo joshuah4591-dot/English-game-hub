@@ -1,3 +1,9 @@
+import {
+  makeTenseBoard,
+  isTenseTopic,
+  difficultyLevels
+} from './TenseQuestions'
+
 
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
@@ -1140,7 +1146,12 @@ function startCalendarGame(game, topic) {
   const [gameType, setGameType] =
     useState('pastTense')
 
-  const topic = gameTopics[gameType]
+  const [difficulty, setDifficulty] = useState('mixed')
+  const [tenseBoard, setTenseBoard] = useState(null)
+
+  const topic = isTenseTopic(gameType)
+    ? tenseBoard
+    : gameTopics[gameType]
 
   const [teams, setTeams] = useState(makeTeams)
   const [turn, setTurn] = useState(0)
@@ -1228,8 +1239,24 @@ function startCalendarGame(game, topic) {
 
   function startGame(type) {
     resetGame()
+    setDifficulty('mixed')
+
+    if (isTenseTopic(type)) {
+      setTenseBoard(makeTenseBoard(type, 'mixed'))
+    } else {
+      setTenseBoard(null)
+    }
+
     setGameType(type)
     setPage('game')
+  }
+
+  function changeDifficulty(level) {
+    if (busy || difficulty === level) return
+
+    resetGame()
+    setDifficulty(level)
+    setTenseBoard(makeTenseBoard(gameType, level))
   }
 
   function getQuestionMessage(square) {
@@ -1998,7 +2025,43 @@ if (page === 'calendar') {
 
 </article>
 
-              <CalendarGameCards onPlay={startCalendarGame} />
+              <article className="game-card">
+  <div className="game-icon">🐍🪜</div>
+  <span className="game-category">
+    PRESENT SIMPLE
+  </span>
+  <h3>Snakes &amp; Ladders</h3>
+  <h4>Present Simple</h4>
+  <p>
+    Practise the Present Simple with four difficulty levels.
+  </p>
+  <button
+    className="play-button"
+    onClick={() => startGame('presentSimple')}
+  >
+    Play now
+  </button>
+</article>
+
+<article className="game-card">
+  <div className="game-icon">🐍🪜</div>
+  <span className="game-category">
+    PRESENT CONTINUOUS
+  </span>
+  <h3>Snakes &amp; Ladders</h3>
+  <h4>Present Continuous</h4>
+  <p>
+    Practise the Present Continuous with four difficulty levels.
+  </p>
+  <button
+    className="play-button"
+    onClick={() => startGame('presentContinuous')}
+  >
+    Play now
+  </button>
+</article>
+
+<CalendarGameCards onPlay={startCalendarGame} />
 
               {/* FUTURE GAMES */}
 
@@ -2158,7 +2221,37 @@ if (page === 'calendar') {
             </div>
           </div>
 
-          <div className="game-layout">
+          {isTenseTopic(gameType) && (
+  <div
+    className="cg-page"
+    style={{
+      minHeight: 'auto',
+      padding: '10px',
+      background: 'transparent'
+    }}
+  >
+    <div className="cg-action-row">
+      {difficultyLevels.map(level => (
+        <button
+          key={level.id}
+          disabled={busy}
+          className={
+            difficulty === level.id
+              ? 'cg-active'
+              : ''
+          }
+          onClick={() =>
+            changeDifficulty(level.id)
+          }
+        >
+          {level.label}
+        </button>
+      ))}
+    </div>
+  </div>
+)}
+
+<div className="game-layout">
 
             {/* GAME BOARD */}
 

@@ -1,4 +1,8 @@
-
+import {
+  tenseTopics,
+  isTenseTopic,
+  makeTenseQuestions
+} from './TenseQuestions'
 // ==========================================
 // CALENDAR TOPICS
 // ==========================================
@@ -259,7 +263,10 @@ export function makeVocabularyQuestions(topicId) {
 // CALENDAR QUESTION GENERATOR
 // ==========================================
 
-export function makeQuestions(topicId) {
+export function makeQuestions(topicId, difficulty = 'mixed') {
+  if (isTenseTopic(topicId)) {
+    return makeTenseQuestions(topicId, difficulty)
+  }
   if (topicId === 'comparatives') {
     return makeGrammarQuestions()
   }
@@ -732,5 +739,6 @@ export function makeGrammarBoard() {
 export const allTopics = {
   ...calendarTopics,
   ...vocabularyTopics,
-  ...grammarTopics
+  ...grammarTopics,
+  ...tenseTopics
 }

@@ -13,6 +13,13 @@ import {
   ordinal
 } from './CalendarQuestions'
 
+import {
+  isTenseTopic,
+  difficultyLevels,
+  makeTenseMemory,
+  makeTenseSentences
+} from './TenseQuestions'
+
 import './CalendarGames.css'
 
 // ==========================================
@@ -71,7 +78,7 @@ function playSound(correct, muted) {
 function getGameTitle(format, topicId) {
   const type = allTopics[topicId]?.type
 
-  if (type === 'grammar') {
+  if (type === 'grammar' || type === 'tense') {
     if (format.id === 'race') {
       return 'Grammar Race'
     }
@@ -237,10 +244,11 @@ function QuestionCard({
 function useQuestionRound(
   topicId,
   muted,
-  roundLength = 10
+  roundLength = 10,
+  difficulty = 'mixed'
 ) {
   const [questions, setQuestions] = useState(
-    () => makeQuestions(topicId)
+    () => makeQuestions(topicId, difficulty)
   )
 
   const [index, setIndex] = useState(0)
@@ -272,7 +280,7 @@ function useQuestionRound(
 
     locked.current = false
 
-    setQuestions(makeQuestions(topicId))
+    setQuestions(makeQuestions(topicId, difficulty))
     setIndex(0)
     setScore(0)
     setSelected(null)
@@ -345,10 +353,11 @@ function useQuestionRound(
 function RaceGame({
   topicId,
   muted,
-  onBack
+  onBack,
+  difficulty = 'mixed'
 }) {
   const [questions, setQuestions] = useState(
-    () => makeQuestions(topicId)
+    () => makeQuestions(topicId, difficulty)
   )
 
   const [index, setIndex] = useState(0)
@@ -396,7 +405,7 @@ function RaceGame({
 
     locked.current = false
 
-    setQuestions(makeQuestions(topicId))
+    setQuestions(makeQuestions(topicId, difficulty))
     setIndex(0)
 
     setPositions(
@@ -1227,7 +1236,224 @@ function GrammarTrain({
   )
 }
 
+function SentenceTrain({
+  topicId,
+  muted,
+  onBack,
+  difficulty = 'mixed'
+}) {
+  const [sentences, setSentences] = useState(
+    () => makeTenseSentences(topicId, difficulty)
+  )
+
+  const [index, setIndex] = useState(0)
+  const [placed, setPlaced] = useState([])
+  const [finished, setFinished] = useState(false)
+
+  const [feedback, setFeedback] = useState(
+    'Put the words in the correct order!'
+  )
+
+  function makeBank(sentence) {
+    return shuffle(
+      sentence.map((word, id) => ({ word, id }))
+    )
+  }
+
+  const [bank, setBank] = useState(
+    () => makeBank(sentences[0])
+  )
+
+  const sentence = sentences[index]
+  const complete = placed.length === sentence.length
+
+  const colors = [
+    '#ef4444',
+    '#3b82f6',
+    '#22c55e',
+    '#f59e0b',
+    '#a855f7',
+    '#ec4899'
+  ]
+
+  function choose(item) {
+    if (complete || finished) return
+
+    const correct =
+      item.word === sentence[placed.length]
+
+    playSound(correct, muted)
+
+    if (!correct) {
+      setFeedback('Not quite! Try another word.')
+      return
+    }
+
+    const updated = [...placed, item.word]
+
+    setPlaced(updated)
+
+    setBank(previous =>
+      previous.filter(word => word.id !== item.id)
+    )
+
+    setFeedback(
+      updated.length === sentence.length
+        ? 'Fantastic! Sentence complete!'
+        : 'Correct! Choose the next word.'
+    )
+  }
+
+  function nextSentence() {
+    if (!complete) return
+
+    if (index + 1 >= sentences.length) {
+      setFinished(true)
+      return
+    }
+
+    const next = index + 1
+
+    setIndex(next)
+    setPlaced([])
+    setBank(makeBank(sentences[next]))
+
+    setFeedback(
+      'Put the words in the correct order!'
+    )
+  }
+
+  function restart() {
+    const fresh =
+      makeTenseSentences(topicId, difficulty)
+
+    setSentences(fresh)
+    setIndex(0)
+    setPlaced([])
+    setBank(makeBank(fresh[0]))
+    setFinished(false)
+
+    setFeedback(
+      'Put the words in the correct order!'
+    )
+  }
+
+  return (
+    <div className="cg-train-game">
+
+      <h2 style={{ textAlign: 'center' }}>
+        Build the Sentence!
+      </h2>
+
+      <div className="cg-score-bar">
+        <strong>
+          Sentence {index + 1}/{sentences.length}
+        </strong>
+
+        <strong>
+          Words: {placed.length}/{sentence.length}
+        </strong>
+      </div>
+
+      <div className={`cg-train-scene ${
+        complete ? 'cg-train-complete' : ''
+      }`}>
+
+        <div className="cg-engine">
+          🚂
+        </div>
+
+        <div className="cg-carriages">
+
+          {sentence.map((word, i) => (
+            <div
+              key={i}
+              className={`cg-carriage ${
+                i >= placed.length
+                  ? 'cg-empty-carriage'
+                  : ''
+              } ${
+                i === placed.length
+                  ? 'cg-next-carriage'
+                  : ''
+              }`}
+              style={{
+                '--carriage-color':
+                  colors[i % colors.length]
+              }}
+            >
+              <small>Word {i + 1}</small>
+
+              <strong>
+                {placed[i] || '?'}
+              </strong>
+
+              <span className="cg-wheel wheel-left" />
+              <span className="cg-wheel wheel-right" />
+
+            </div>
+          ))}
+
+        </div>
+
+      </div>
+
+      <div className="cg-feedback">
+        {feedback}
+      </div>
+
+      <div className="cg-word-bank">
+
+        {bank.map(item => (
+          <button
+            key={item.id}
+            onClick={() => choose(item)}
+          >
+            {item.word}
+          </button>
+        ))}
+
+      </div>
+
+      {complete && (
+        <h2 style={{ textAlign: 'center' }}>
+          {sentence.join(' ')}
+        </h2>
+      )}
+
+      <div className="cg-action-row">
+
+        {complete && !finished && (
+          <button onClick={nextSentence}>
+            {index + 1 === sentences.length
+              ? 'Finish Challenge'
+              : 'Next Sentence'}
+          </button>
+        )}
+
+        <button onClick={restart}>
+          🔄 Restart Train
+        </button>
+
+      </div>
+
+      {finished && (
+        <GameCelebration
+          title="Sentence Champion!"
+          message="You completed all six sentences!"
+          onRestart={restart}
+          onBack={onBack}
+        />
+      )}
+
+    </div>
+  )
+}
+
 function TrainGame(props) {
+  if (isTenseTopic(props.topicId)) {
+    return <SentenceTrain {...props} />
+  }
   const topic = allTopics[props.topicId]
 
   if (topic.type === 'grammar') {
@@ -1248,12 +1474,14 @@ function TrainGame(props) {
 function BalloonGame({
   topicId,
   muted,
-  onBack
+  onBack,
+  difficulty = 'mixed'
 }) {
   const game = useQuestionRound(
     topicId,
     muted,
-    10
+    10,
+    difficulty
   )
 
   const colors = [
@@ -1381,10 +1609,11 @@ function BalloonGame({
 function TreasureGame({
   topicId,
   muted,
-  onBack
+  onBack,
+  difficulty = 'mixed'
 }) {
   const [questions, setQuestions] = useState(
-    () => makeQuestions(topicId)
+    () => makeQuestions(topicId, difficulty)
   )
 
   const [index, setIndex] = useState(0)
@@ -1420,7 +1649,7 @@ function TreasureGame({
 
     locked.current = false
 
-    setQuestions(makeQuestions(topicId))
+    setQuestions(makeQuestions(topicId, difficulty))
     setIndex(0)
     setKeys(0)
     setSelected(null)
@@ -1580,12 +1809,14 @@ function TreasureGame({
 function MoleGame({
   topicId,
   muted,
-  onBack
+  onBack,
+  difficulty = 'mixed'
 }) {
   const game = useQuestionRound(
     topicId,
     muted,
-    10
+    10,
+    difficulty
   )
 
   if (!game.question) return null
@@ -1691,7 +1922,8 @@ function MoleGame({
 function MemoryGame({
   topicId,
   muted,
-  onBack
+  onBack,
+  difficulty = 'mixed'
 }) {
   const topic = allTopics[topicId]
 
@@ -1701,11 +1933,13 @@ function MemoryGame({
 const grammar =
   topic.type === 'grammar'
 
+const tense = isTenseTopic(topicId)
+
 const adjustablePairs =
   vocabulary || grammar
 
   const [pairCount, setPairCount] = useState(
-  adjustablePairs ? 8 : topic.items.length
+  tense ? 10 : adjustablePairs ? 8 : topic.items.length
 )
 
   const [cards, setCards] = useState([])
@@ -1726,9 +1960,11 @@ const adjustablePairs =
 
     locked.current = false
 
-    let newCards = grammar
-  ? makeGrammarMemoryCards(count)
-  : makeMemoryCards(topicId)
+    let newCards = tense
+      ? makeTenseMemory(topicId, difficulty)
+      : grammar
+        ? makeGrammarMemoryCards(count)
+        : makeMemoryCards(topicId)
 
     if (vocabulary) {
       const selectedPairs = shuffle(
@@ -2031,6 +2267,7 @@ export default function CalendarGames({
       : 'days'
   )
 
+  const [difficulty, setDifficulty] = useState('mixed')
   const [muted, setMuted] = useState(false)
   const [gameVersion, setGameVersion] = useState(0)
 
@@ -2178,15 +2415,34 @@ export default function CalendarGames({
 
       </div>
 
+      {isTenseTopic(topicId) && (
+        <div className="cg-action-row">
+          {difficultyLevels.map(level => (
+            <button
+              key={level.id}
+              className={
+                difficulty === level.id
+                  ? 'cg-active'
+                  : ''
+              }
+              onClick={() => setDifficulty(level.id)}
+            >
+              {level.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* ACTIVE GAME */}
 
       <div className="cg-game-container">
 
         <GameComponent
-          key={`${game}-${topicId}-${gameVersion}`}
+          key={`${game}-${topicId}-${gameVersion}-${difficulty}`}
           topicId={topicId}
           muted={muted}
           onBack={goHome}
+          difficulty={difficulty}
         />
 
       </div>
