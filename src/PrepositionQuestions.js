@@ -75,6 +75,7 @@ export function makePositionPicture(
   let scene = ''
 
   switch (position) {
+    case 'inside':
     case 'in':
       scene = `
         <rect x="155" y="100"
@@ -108,6 +109,7 @@ export function makePositionPicture(
       `
       break
 
+    case 'beside':
     case 'next to':
       scene = box(100, 140) + item(285, 205)
       break
@@ -125,6 +127,39 @@ export function makePositionPicture(
         box(40, 140) +
         box(310, 140) +
         item(240, 205)
+      break
+
+    case 'below':
+      scene = box(175, 25) + item(240, 205)
+      break
+
+    case 'near':
+      scene = box(100, 140) + item(310, 205)
+      break
+
+    case 'far from':
+      scene = box(25, 140) + item(420, 205)
+      break
+
+    case 'outside':
+      scene = `
+        <rect x="40" y="35"
+          width="270" height="210"
+          rx="12" fill="#dbeafe"
+          stroke="#80552e" stroke-width="5"
+          stroke-dasharray="12 5"/>
+        ${item(395, 205)}
+      `
+      break
+
+    case 'in the middle of':
+      scene = `
+        <rect x="75" y="40"
+          width="330" height="205"
+          rx="12" fill="#fef3c7"
+          stroke="#80552e" stroke-width="4"/>
+        ${item(240, 142)}
+      `
       break
 
     case 'above':
@@ -180,6 +215,31 @@ export function makeBasicPrepositionQuestions() {
   })
 
   return shuffle(questions)
+}
+
+const advancedPositions = [
+  ['below', 'the box', ['above', 'inside', 'behind']],
+  ['near', 'the box', ['far from', 'inside', 'above']],
+  ['far from', 'the box', ['near', 'inside', 'on']],
+  ['inside', 'the box', ['outside', 'above', 'behind']],
+  ['outside', 'the marked area', ['inside', 'above', 'under']],
+  ['beside', 'the box', ['inside', 'above', 'under']],
+  ['in the middle of', 'the marked area', ['outside', 'above', 'behind']]
+]
+
+function makeAdvancedPositionQuestions(difficulty) {
+  return shuffle(
+    objects.flatMap(([name, emoji]) =>
+      advancedPositions.map(([position, reference, wrong]) => ({
+        prompt: `The ${name} is ______ ${reference}.`,
+        answer: position,
+        choices: shuffle([position, ...wrong]),
+        picture: makePositionPicture(position, emoji),
+        reference,
+        difficulty
+      }))
+    )
+  )
 }
 
 export function makeMediumPrepositionQuestions() {
@@ -352,17 +412,25 @@ export function makePrepositionQuestions(
   }
 
   if (difficulty === 'medium') {
-    return makeMediumPrepositionQuestions()
+    return shuffle([
+      ...makeMediumPrepositionQuestions(),
+      ...makeAdvancedPositionQuestions('medium')
+    ])
   }
 
   if (difficulty === 'hard') {
-    return makeHardPrepositionQuestions()
+    return shuffle([
+      ...makeHardPrepositionQuestions(),
+      ...makeAdvancedPositionQuestions('hard')
+    ])
   }
 
   return shuffle([
     ...makeBasicPrepositionQuestions(),
     ...makeMediumPrepositionQuestions(),
-    ...makeHardPrepositionQuestions()
+    ...makeHardPrepositionQuestions(),
+    ...makeAdvancedPositionQuestions('medium'),
+    ...makeAdvancedPositionQuestions('hard')
   ])
 }
 
