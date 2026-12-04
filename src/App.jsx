@@ -1,4 +1,9 @@
 import {
+  isPhonicsTopic,
+  makePhonicsBoard
+} from './PhonicsQuestions'
+
+import {
   isWeatherTopic,
   makeWeatherBoard
 } from './WeatherQuestions'
@@ -1154,7 +1159,7 @@ function startCalendarGame(game, topic) {
   const [difficulty, setDifficulty] = useState('mixed')
   const [tenseBoard, setTenseBoard] = useState(null)
 
-  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType))
+  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType))
     ? tenseBoard
     : gameTopics[gameType]
 
@@ -1246,7 +1251,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty('mixed')
 
-    if (isWeatherTopic(type)) {
+    if (isPhonicsTopic(type)) {
+      setTenseBoard(makePhonicsBoard(type, 'mixed'))
+    } else if (isWeatherTopic(type)) {
       setTenseBoard(makeWeatherBoard(type, 'mixed'))
     } else if (isTenseTopic(type)) {
       setTenseBoard(makeTenseBoard(type, 'mixed'))
@@ -1264,7 +1271,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty(level)
     setTenseBoard(
-      isWeatherTopic(gameType)
+      isPhonicsTopic(gameType)
+        ? makePhonicsBoard(gameType, level)
+        : isWeatherTopic(gameType)
         ? makeWeatherBoard(gameType, level)
         : makeTenseBoard(gameType, level)
     )
@@ -2104,6 +2113,40 @@ if (page === 'calendar') {
   </button>
 </article>
 
+<article className="game-card">
+  <div className="game-icon">🐍🔤</div>
+  <span className="game-category">PHONICS</span>
+  <h3>Snakes &amp; Ladders</h3>
+  <h4>Basic Phonics</h4>
+  <p>
+    Practise beginning sounds, CVC words,
+    missing letters and rhyming words.
+  </p>
+  <button
+    className="play-button"
+    onClick={() => startGame('basicPhonics')}
+  >
+    Play now
+  </button>
+</article>
+
+<article className="game-card">
+  <div className="game-icon">🐍🔡</div>
+  <span className="game-category">PHONICS</span>
+  <h3>Snakes &amp; Ladders</h3>
+  <h4>Advanced Phonics</h4>
+  <p>
+    Practise digraphs, blends, vowel patterns
+    and alternative pronunciations.
+  </p>
+  <button
+    className="play-button"
+    onClick={() => startGame('advancedPhonics')}
+  >
+    Play now
+  </button>
+</article>
+
 <CalendarGameCards onPlay={startCalendarGame} />
 
               {/* FUTURE GAMES */}
@@ -2264,7 +2307,7 @@ if (page === 'calendar') {
             </div>
           </div>
 
-          {(isTenseTopic(gameType) || isWeatherTopic(gameType)) && (
+          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType)) && (
   <div
     className="cg-page"
     style={{
@@ -2525,7 +2568,7 @@ if (page === 'calendar') {
               <section
   className="question-panel"
   style={
-    isWeatherTopic(gameType) &&
+    (isWeatherTopic(gameType) || isPhonicsTopic(gameType)) &&
     question !== null &&
     !answerPopup &&
     topic.sentences?.[question - 1]
@@ -2565,17 +2608,19 @@ if (page === 'calendar') {
                     </p>
 
                     <div className="challenge-word">
-                      {isWeatherTopic(gameType) &&
+                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType)) &&
                        topic.sentences?.[question - 1] ? (
                         <>
-                          {topic.sentences[question - 1].match(/^(\S+) (What does this picture show\?|Which season does this picture represent\?)/) && (
+                          {(topic.pictures?.[question - 1] ||
+  topic.sentences[question - 1].match(/^(\S+) (What does this picture show\?|Which season does this picture represent\?)/)) && (
                             <div style={{
                               fontSize: 'clamp(120px, 25vh, 260px)',
                               lineHeight: 1.2,
                               textAlign: 'center',
                               marginBottom: '15px'
                             }}>
-                              {topic.sentences[question - 1].split(' ')[0]}
+                              {topic.pictures?.[question - 1] ||
+ topic.sentences[question - 1].split(' ')[0]}
                             </div>
                           )}
 
@@ -2585,7 +2630,12 @@ if (page === 'calendar') {
                             marginBottom: '20px'
                           }}>
                             {topic.sentences[question - 1]
-                              .replace(/^(\S+) (?=What does this picture show\?|Which season does this picture represent\?)/, '')
+                              .replace(
+  topic.pictures?.[question - 1]
+    ? /^\S+ /
+    : /^(\S+) (?=What does this picture show\?|Which season does this picture represent\?)/,
+  ''
+)
                               .split('\n')[0]}
                           </div>
 

@@ -1,3 +1,9 @@
+import {
+  isPhonicsTopic,
+  makePhonicsMemory,
+  makePhonicsTrain
+} from './PhonicsQuestions'
+
 
 import { useState, useEffect, useRef } from 'react'
 
@@ -84,7 +90,7 @@ function playSound(correct, muted) {
 function getGameTitle(format, topicId) {
   const type = allTopics[topicId]?.type
 
-  if (type === 'grammar' || type === 'tense' || type === 'weather') {
+  if (type === 'grammar' || type === 'tense' || type === 'weather' || type === 'phonics') {
     if (format.id === 'race') {
       return 'Grammar Race'
     }
@@ -1476,7 +1482,241 @@ function SentenceTrain({
   )
 }
 
+function PhonicsTrain({
+  topicId,
+  muted,
+  onBack,
+  difficulty = 'mixed'
+}) {
+  const [words, setWords] = useState(
+    () => makePhonicsTrain(topicId, difficulty)
+  )
+
+  const [index, setIndex] = useState(0)
+  const [placed, setPlaced] = useState([])
+  const [finished, setFinished] = useState(false)
+
+  const [feedback, setFeedback] = useState(
+    'Look at the picture and build the word!'
+  )
+
+  function makeBank(item) {
+    return shuffle(
+      item.parts.map((part, id) => ({
+        part,
+        id
+      }))
+    )
+  }
+
+  const [bank, setBank] = useState(
+    () => makeBank(words[0])
+  )
+
+  const current = words[index]
+
+  const complete =
+    placed.length === current.parts.length
+
+  const colors = [
+    '#ef4444',
+    '#3b82f6',
+    '#22c55e',
+    '#f59e0b',
+    '#a855f7',
+    '#ec4899'
+  ]
+
+  function choose(item) {
+    if (complete || finished) return
+
+    const correct =
+      item.part === current.parts[placed.length]
+
+    playSound(correct, muted)
+
+    if (!correct) {
+      setFeedback('Try another letter or sound!')
+      return
+    }
+
+    const updated = [...placed, item.part]
+
+    setPlaced(updated)
+
+    setBank(previous =>
+      previous.filter(x => x.id !== item.id)
+    )
+
+    setFeedback(
+      updated.length === current.parts.length
+        ? 'Fantastic! ' + current.word + '!'
+        : 'Correct! Keep going!'
+    )
+  }
+
+  function nextWord() {
+    if (!complete) return
+
+    if (index + 1 >= words.length) {
+      setFinished(true)
+      return
+    }
+
+    const next = index + 1
+
+    setIndex(next)
+    setPlaced([])
+    setBank(makeBank(words[next]))
+
+    setFeedback(
+      'Look at the picture and build the word!'
+    )
+  }
+
+  function restart() {
+    const fresh =
+      makePhonicsTrain(topicId, difficulty)
+
+    setWords(fresh)
+    setIndex(0)
+    setPlaced([])
+    setBank(makeBank(fresh[0]))
+    setFinished(false)
+
+    setFeedback(
+      'Look at the picture and build the word!'
+    )
+  }
+
+  return (
+    <div className="cg-train-game">
+
+      <h2 style={{ textAlign: 'center' }}>
+        Build the Word!
+      </h2>
+
+      <div className="cg-score-bar">
+        <strong>
+          Word {index + 1}/{words.length}
+        </strong>
+
+        <strong>
+          Parts: {placed.length}/{current.parts.length}
+        </strong>
+      </div>
+
+      <div style={{
+        fontSize: 'clamp(100px, 20vh, 200px)',
+        textAlign: 'center',
+        lineHeight: 1.2,
+        margin: '15px 0'
+      }}>
+        {current.picture}
+      </div>
+
+      <div className={`cg-train-scene ${
+        complete ? 'cg-train-complete' : ''
+      }`}>
+
+        <div className="cg-engine">
+          🚂
+        </div>
+
+        <div className="cg-carriages">
+
+          {current.parts.map((part, i) => (
+            <div
+              key={i}
+              className={`cg-carriage ${
+                i >= placed.length
+                  ? 'cg-empty-carriage'
+                  : ''
+              } ${
+                i === placed.length
+                  ? 'cg-next-carriage'
+                  : ''
+              }`}
+              style={{
+                '--carriage-color':
+                  colors[i % colors.length]
+              }}
+            >
+
+              <small>{i + 1}</small>
+
+              <strong>
+                {placed[i] || '?'}
+              </strong>
+
+              <span className="cg-wheel wheel-left" />
+              <span className="cg-wheel wheel-right" />
+
+            </div>
+          ))}
+
+        </div>
+      </div>
+
+      <div className="cg-feedback">
+        {feedback}
+      </div>
+
+      <div className="cg-word-bank">
+
+        {bank.map(item => (
+          <button
+            key={item.id}
+            onClick={() => choose(item)}
+          >
+            {item.part}
+          </button>
+        ))}
+
+      </div>
+
+      {complete && (
+        <h2 style={{
+          textAlign: 'center',
+          fontSize: '40px'
+        }}>
+          {current.word}
+        </h2>
+      )}
+
+      <div className="cg-action-row">
+
+        {complete && !finished && (
+          <button onClick={nextWord}>
+            {index + 1 === words.length
+              ? 'Finish Challenge'
+              : 'Next Word'}
+          </button>
+        )}
+
+        <button onClick={restart}>
+          🔄 Restart Train
+        </button>
+
+      </div>
+
+      {finished && (
+        <GameCelebration
+          title="Phonics Champion!"
+          message="You completed all eight words!"
+          onRestart={restart}
+          onBack={onBack}
+        />
+      )}
+
+    </div>
+  )
+}
+
 function TrainGame(props) {
+  if (isPhonicsTopic(props.topicId)) {
+    return <PhonicsTrain {...props} />
+  }
   if (
     props.topicId === 'weather' &&
     props.difficulty === 'easy'
@@ -1967,6 +2207,7 @@ const grammar =
 
 const tense = isTenseTopic(topicId)
 const weather = isWeatherTopic(topicId)
+  const phonics = isPhonicsTopic(topicId)
 
 const adjustablePairs =
   vocabulary || grammar
@@ -1997,7 +2238,9 @@ const adjustablePairs =
 
     locked.current = false
 
-    let newCards = weather
+    let newCards = phonics
+      ? makePhonicsMemory(topicId, difficulty)
+      : weather
       ? makeWeatherMemory(topicId, difficulty)
       : tense
         ? makeTenseMemory(topicId, difficulty)
@@ -2454,7 +2697,7 @@ export default function CalendarGames({
 
       </div>
 
-      {(isTenseTopic(topicId) || isWeatherTopic(topicId)) && (
+      {(isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId)) && (
         <div className="cg-action-row">
           {difficultyLevels.map(level => (
             <button
