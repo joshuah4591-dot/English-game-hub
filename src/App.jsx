@@ -1,4 +1,9 @@
 import {
+  isWeatherTopic,
+  makeWeatherBoard
+} from './WeatherQuestions'
+
+import {
   makeTenseBoard,
   isTenseTopic,
   difficultyLevels
@@ -1149,7 +1154,7 @@ function startCalendarGame(game, topic) {
   const [difficulty, setDifficulty] = useState('mixed')
   const [tenseBoard, setTenseBoard] = useState(null)
 
-  const topic = isTenseTopic(gameType)
+  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType))
     ? tenseBoard
     : gameTopics[gameType]
 
@@ -1241,7 +1246,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty('mixed')
 
-    if (isTenseTopic(type)) {
+    if (isWeatherTopic(type)) {
+      setTenseBoard(makeWeatherBoard(type, 'mixed'))
+    } else if (isTenseTopic(type)) {
       setTenseBoard(makeTenseBoard(type, 'mixed'))
     } else {
       setTenseBoard(null)
@@ -1256,7 +1263,11 @@ function startCalendarGame(game, topic) {
 
     resetGame()
     setDifficulty(level)
-    setTenseBoard(makeTenseBoard(gameType, level))
+    setTenseBoard(
+      isWeatherTopic(gameType)
+        ? makeWeatherBoard(gameType, level)
+        : makeTenseBoard(gameType, level)
+    )
   }
 
   function getQuestionMessage(square) {
@@ -2061,6 +2072,38 @@ if (page === 'calendar') {
   </button>
 </article>
 
+<article className="game-card">
+  <div className="game-icon">🐍☀️</div>
+  <span className="game-category">WEATHER</span>
+  <h3>Snakes &amp; Ladders</h3>
+  <h4>Weather</h4>
+  <p>
+    Practise weather vocabulary and descriptions.
+  </p>
+  <button
+    className="play-button"
+    onClick={() => startGame('weather')}
+  >
+    Play now
+  </button>
+</article>
+
+<article className="game-card">
+  <div className="game-icon">🐍🍂</div>
+  <span className="game-category">SEASONS</span>
+  <h3>Snakes &amp; Ladders</h3>
+  <h4>Seasons</h4>
+  <p>
+    Explore the seasons and seasonal changes.
+  </p>
+  <button
+    className="play-button"
+    onClick={() => startGame('seasons')}
+  >
+    Play now
+  </button>
+</article>
+
 <CalendarGameCards onPlay={startCalendarGame} />
 
               {/* FUTURE GAMES */}
@@ -2221,7 +2264,7 @@ if (page === 'calendar') {
             </div>
           </div>
 
-          {isTenseTopic(gameType) && (
+          {(isTenseTopic(gameType) || isWeatherTopic(gameType)) && (
   <div
     className="cg-page"
     style={{
@@ -2479,7 +2522,32 @@ if (page === 'calendar') {
 
               {/* QUESTION PANEL */}
 
-              <section className="question-panel">
+              <section
+  className="question-panel"
+  style={
+    isWeatherTopic(gameType) &&
+    question !== null &&
+    !answerPopup &&
+    topic.sentences?.[question - 1]
+      ? {
+          position: 'fixed',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: 'min(850px, 90vw)',
+          maxHeight: '90vh',
+          overflowY: 'auto',
+          boxSizing: 'border-box',
+          zIndex: 9999,
+          background: '#ffffff',
+          padding: '30px',
+          borderRadius: '28px',
+          boxShadow: '0 0 0 200vmax rgba(0,0,0,0.65)',
+          textAlign: 'center'
+        }
+      : undefined
+  }
+>
                 <span className="panel-eyebrow">
                   ✨ {
                     topic.shapes ||
@@ -2497,7 +2565,73 @@ if (page === 'calendar') {
                     </p>
 
                     <div className="challenge-word">
-                      {topic.shapes ? (
+                      {isWeatherTopic(gameType) &&
+                       topic.sentences?.[question - 1] ? (
+                        <>
+                          {topic.sentences[question - 1].match(/^(\S+) (What does this picture show\?|Which season does this picture represent\?)/) && (
+                            <div style={{
+                              fontSize: 'clamp(120px, 25vh, 260px)',
+                              lineHeight: 1.2,
+                              textAlign: 'center',
+                              marginBottom: '15px'
+                            }}>
+                              {topic.sentences[question - 1].split(' ')[0]}
+                            </div>
+                          )}
+
+                          <div style={{
+                            fontSize: 'clamp(22px, 3vw, 34px)',
+                            lineHeight: 1.4,
+                            marginBottom: '20px'
+                          }}>
+                            {topic.sentences[question - 1]
+                              .replace(/^(\S+) (?=What does this picture show\?|Which season does this picture represent\?)/, '')
+                              .split('\n')[0]}
+                          </div>
+
+                          <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                            gap: '12px'
+                          }}>
+                            {(topic.sentences[question - 1]
+                              .split('\n')[1] || '')
+                              .split(' / ')
+                              .map((choice, i) => (
+                                <button
+                                  key={i}
+                                  type="button"
+                                  disabled={moving || answerPopup}
+                                  onClick={() =>
+                                    finishTurn(
+                                      choice.trim() === topic.answers[question - 1]
+                                    )
+                                  }
+                                  style={{
+                                    padding: '15px',
+                                    background: '#f3e8ff',
+                                    border: '2px solid #c084fc',
+                                    borderRadius: '15px',
+                                    fontSize: 'clamp(18px, 3vw, 30px)',
+                                    fontFamily: 'inherit',
+                                    fontWeight: 'bold',
+                                    color: '#783ba3',
+                                    cursor: 'pointer',
+                                    width: '100%'
+                                  }}
+                                  onMouseEnter={e => {
+                                    e.currentTarget.style.background = '#e9d5ff'
+                                  }}
+                                  onMouseLeave={e => {
+                                    e.currentTarget.style.background = '#f3e8ff'
+                                  }}
+                                >
+                                  {choice}
+                                </button>
+                              ))}
+                          </div>
+                        </>
+                      ) : topic.shapes ? (
                         <>
                           <ShapePicture
                             item={topic.shapes[question - 1]}

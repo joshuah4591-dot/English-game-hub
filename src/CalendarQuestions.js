@@ -1,4 +1,10 @@
 import {
+  weatherTopics,
+  isWeatherTopic,
+  makeWeatherQuestions
+} from './WeatherQuestions'
+
+import {
   tenseTopics,
   isTenseTopic,
   makeTenseQuestions
@@ -264,6 +270,10 @@ export function makeVocabularyQuestions(topicId) {
 // ==========================================
 
 export function makeQuestions(topicId, difficulty = 'mixed') {
+  if (isWeatherTopic(topicId)) {
+    return makeWeatherQuestions(topicId, difficulty)
+  }
+
   if (isTenseTopic(topicId)) {
     return makeTenseQuestions(topicId, difficulty)
   }
@@ -740,5 +750,6 @@ export const allTopics = {
   ...calendarTopics,
   ...vocabularyTopics,
   ...grammarTopics,
-  ...tenseTopics
+  ...tenseTopics,
+  ...weatherTopics
 }

@@ -20,6 +20,12 @@ import {
   makeTenseSentences
 } from './TenseQuestions'
 
+import {
+  isWeatherTopic,
+  makeWeatherMemory,
+  makeWeatherTrain
+} from './WeatherQuestions'
+
 import './CalendarGames.css'
 
 // ==========================================
@@ -78,7 +84,7 @@ function playSound(correct, muted) {
 function getGameTitle(format, topicId) {
   const type = allTopics[topicId]?.type
 
-  if (type === 'grammar' || type === 'tense') {
+  if (type === 'grammar' || type === 'tense' || type === 'weather') {
     if (format.id === 'race') {
       return 'Grammar Race'
     }
@@ -805,13 +811,27 @@ function CalendarTrain({
 // GAME 2B: VOCABULARY TRAIN
 // ==========================================
 
+function makePictureTrain(topicId) {
+  if (topicId === 'weather') {
+    return shuffle(
+      makeQuestions('weather', 'easy')
+    ).slice(0, 6).map(q => ({
+      picture: q.picture,
+      answer: q.answer,
+      completed: false
+    }))
+  }
+
+  return makeVocabularyTrain(topicId, 8)
+}
+
 function VocabularyTrain({
   topicId,
   muted,
   onBack
 }) {
   const [carriages, setCarriages] = useState(
-    () => makeVocabularyTrain(topicId, 8)
+    () => makePictureTrain(topicId)
   )
 
   const [choices, setChoices] = useState(
@@ -841,7 +861,7 @@ function VocabularyTrain({
 
   function restart() {
     const newCarriages =
-      makeVocabularyTrain(topicId, 8)
+      makePictureTrain(topicId)
 
     setCarriages(newCarriages)
 
@@ -1236,6 +1256,12 @@ function GrammarTrain({
   )
 }
 
+function makeSentenceTrainQuestions(topicId, difficulty) {
+  return isWeatherTopic(topicId)
+    ? makeWeatherTrain(topicId, difficulty)
+    : makeTenseSentences(topicId, difficulty)
+}
+
 function SentenceTrain({
   topicId,
   muted,
@@ -1243,7 +1269,7 @@ function SentenceTrain({
   difficulty = 'mixed'
 }) {
   const [sentences, setSentences] = useState(
-    () => makeTenseSentences(topicId, difficulty)
+    () => makeSentenceTrainQuestions(topicId, difficulty)
   )
 
   const [index, setIndex] = useState(0)
@@ -1325,7 +1351,7 @@ function SentenceTrain({
 
   function restart() {
     const fresh =
-      makeTenseSentences(topicId, difficulty)
+      makeSentenceTrainQuestions(topicId, difficulty)
 
     setSentences(fresh)
     setIndex(0)
@@ -1451,7 +1477,13 @@ function SentenceTrain({
 }
 
 function TrainGame(props) {
-  if (isTenseTopic(props.topicId)) {
+  if (
+    props.topicId === 'weather' &&
+    props.difficulty === 'easy'
+  ) {
+    return <VocabularyTrain {...props} />
+  }
+  if (isTenseTopic(props.topicId) || isWeatherTopic(props.topicId)) {
     return <SentenceTrain {...props} />
   }
   const topic = allTopics[props.topicId]
@@ -1934,12 +1966,17 @@ const grammar =
   topic.type === 'grammar'
 
 const tense = isTenseTopic(topicId)
+const weather = isWeatherTopic(topicId)
 
 const adjustablePairs =
   vocabulary || grammar
 
   const [pairCount, setPairCount] = useState(
-  tense ? 10 : adjustablePairs ? 8 : topic.items.length
+  weather
+    ? (topicId === 'seasons' ? 4 : difficulty === 'easy' ? 6 : difficulty === 'hard' ? 16 : 10)
+    : tense
+      ? (difficulty === 'easy' ? 6 : difficulty === 'hard' ? 16 : 10)
+      : adjustablePairs ? 8 : topic.items.length
 )
 
   const [cards, setCards] = useState([])
@@ -1960,11 +1997,13 @@ const adjustablePairs =
 
     locked.current = false
 
-    let newCards = tense
-      ? makeTenseMemory(topicId, difficulty)
-      : grammar
-        ? makeGrammarMemoryCards(count)
-        : makeMemoryCards(topicId)
+    let newCards = weather
+      ? makeWeatherMemory(topicId, difficulty)
+      : tense
+        ? makeTenseMemory(topicId, difficulty)
+        : grammar
+          ? makeGrammarMemoryCards(count)
+          : makeMemoryCards(topicId)
 
     if (vocabulary) {
       const selectedPairs = shuffle(
@@ -2415,7 +2454,7 @@ export default function CalendarGames({
 
       </div>
 
-      {isTenseTopic(topicId) && (
+      {(isTenseTopic(topicId) || isWeatherTopic(topicId)) && (
         <div className="cg-action-row">
           {difficultyLevels.map(level => (
             <button
