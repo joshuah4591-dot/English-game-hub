@@ -1,3 +1,4 @@
+import TopicNavigation from './TopicNavigation'
 import {
   isPhonicsTopic,
   makePhonicsBoard
@@ -1143,6 +1144,21 @@ function TrapPopup({ teamName, onContinue }) {
 // ==========================================
 
 export default function App() {
+  const [selectedTopic, setSelectedTopic] = useState(null)
+
+  const topicIds = {
+    'Fruit': 'fruit',
+    'Vegetables': 'vegetables',
+    'Comparatives & Superlatives': 'comparatives',
+    'Present Simple': 'presentSimple',
+    'Present Continuous': 'presentContinuous',
+    'Weather': 'weather',
+    'Seasons': 'seasons',
+    'Basic Phonics': 'basicPhonics',
+    'Advanced Phonics': 'advancedPhonics',
+    'Days of the Week': 'days',
+    'Months of the Year': 'months'
+  }
   const [page, setPage] = useState('home')
   const [calendarGame, setCalendarGame] = useState('race')
 const [calendarTopic, setCalendarTopic] = useState('days')
@@ -1648,7 +1664,7 @@ if (page === 'calendar') {
                     })
                 }}
               >
-                🐍 Choose a Snakes & Ladders Game
+                🐍 Choose a Topic
               </button>
             </div>
 
@@ -1683,11 +1699,50 @@ if (page === 'calendar') {
               </span>
             </div>
 
-            <div className="game-grid">
+            <TopicNavigation
+  selectedTopic={selectedTopic}
+  onSelect={topic => {
+    setSelectedTopic(topic)
+
+    if (topic) {
+      requestAnimationFrame(() => {
+        document.getElementById('topic-results')
+          ?.scrollIntoView({ behavior: 'smooth' })
+      })
+    }
+  }}
+/>
+
+<div id="topic-results">
+  {selectedTopic && (
+    <div style={{ marginBottom: '20px' }}>
+      <button
+        className="main-button"
+        onClick={() => {
+          setSelectedTopic(null)
+          document.getElementById('games')
+            ?.scrollIntoView({ behavior: 'smooth' })
+        }}
+      >
+        Back to All Topics
+      </button>
+
+      <h2 style={{ marginTop: '20px' }}>
+        {selectedTopic} Games
+      </h2>
+    </div>
+  )}
+</div>
+
+<div
+  className="game-grid"
+  style={{ display: selectedTopic ? undefined : 'none' }}
+>
 
               {/* GAME 1: PAST TENSE */}
 
-              <article className="game-card">
+              {selectedTopic === 'Past Tense' && (
+<article className="game-card">
                 <div className="game-icon">
                   🐍🪜
                 </div>
@@ -1713,10 +1768,12 @@ if (page === 'calendar') {
                   Play now →
                 </button>
               </article>
+)}
 
               {/* GAME 2: OPPOSITES */}
 
-              <article className="game-card">
+              {selectedTopic === 'Opposites' && (
+<article className="game-card">
                 <div className="game-icon">
                   🔥❄️
                 </div>
@@ -1743,10 +1800,12 @@ if (page === 'calendar') {
                   Play now →
                 </button>
               </article>
+)}
 
               {/* GAME 3: GERUNDS AND INFINITIVES */}
 
-              <article className="game-card">
+              {selectedTopic === 'Gerunds & Infinitives' && (
+<article className="game-card">
                 <div className="game-icon">
                   📝🎲
                 </div>
@@ -1772,10 +1831,12 @@ if (page === 'calendar') {
                   Play now →
                 </button>
               </article>
+)}
 
               {/* GAME 4: FEELINGS */}
 
-              <article className="game-card">
+              {selectedTopic === 'Feelings' && (
+<article className="game-card">
                 <div className="game-icon">
                   😊😢😡
                 </div>
@@ -1801,10 +1862,12 @@ if (page === 'calendar') {
                   Play now →
                 </button>
               </article>
+)}
 
               {/* GAME 5: ORDINAL NUMBERS */}
 
-              <article className="game-card">
+              {selectedTopic === 'Ordinal Numbers' && (
+<article className="game-card">
                 <div className="game-icon">
                   🥇🥈🥉
                 </div>
@@ -1831,10 +1894,12 @@ if (page === 'calendar') {
                   Play now →
                 </button>
               </article>
+)}
 
               {/* GAME 6: DIVISION FACTS */}
 
-              <article className="game-card">
+              {selectedTopic === 'Division' && (
+<article className="game-card">
                 <div className="game-icon">
                   ➗🔢
                 </div>
@@ -1861,10 +1926,12 @@ if (page === 'calendar') {
                   Play now →
                 </button>
               </article>
+)}
 
               {/* GAME 7: BASIC 2D SHAPES */}
 
-              <article className="game-card">
+              {selectedTopic === 'Basic Shapes' && (
+<article className="game-card">
                 <div className="game-icon">
                   🔺🟦🟡
                 </div>
@@ -1892,10 +1959,12 @@ if (page === 'calendar') {
                   Play now →
                 </button>
               </article>
+)}
 
               {/* GAME 8: QUADRILATERALS */}
 
-              <article className="game-card">
+              {selectedTopic === 'Quadrilaterals' && (
+<article className="game-card">
                 <div className="game-icon">
                   🟦🔶
                 </div>
@@ -1922,10 +1991,12 @@ if (page === 'calendar') {
                   Play now →
                 </button>
               </article>
+)}
 
               {/* GAME 9: TRIANGLES */}
 
-              <article className="game-card">
+              {selectedTopic === 'Triangles' && (
+<article className="game-card">
                 <div className="game-icon">
                   🔺📐
                 </div>
@@ -1953,9 +2024,11 @@ if (page === 'calendar') {
                   Play now →
                 </button>
               </article>
+)}
 
 {/* GAME 10: FRUIT */}
 
+{selectedTopic === 'Fruit' && (
 <article className="game-card">
 
   <div className="game-icon">
@@ -1983,9 +2056,11 @@ if (page === 'calendar') {
   </button>
 
 </article>
+)}
 
 {/* GAME 11: VEGETABLES */}
 
+{selectedTopic === 'Vegetables' && (
 <article className="game-card">
 
   <div className="game-icon">
@@ -2013,9 +2088,11 @@ if (page === 'calendar') {
   </button>
 
 </article>
+)}
 
 {/* GAME 12: COMPARATIVES AND SUPERLATIVES */}
 
+{selectedTopic === 'Comparatives & Superlatives' && (
 <article className="game-card">
 
   <div className="game-icon">
@@ -2044,8 +2121,10 @@ if (page === 'calendar') {
   </button>
 
 </article>
+)}
 
-              <article className="game-card">
+              {selectedTopic === 'Present Simple' && (
+<article className="game-card">
   <div className="game-icon">🐍🪜</div>
   <span className="game-category">
     PRESENT SIMPLE
@@ -2062,7 +2141,9 @@ if (page === 'calendar') {
     Play now
   </button>
 </article>
+)}
 
+{selectedTopic === 'Present Continuous' && (
 <article className="game-card">
   <div className="game-icon">🐍🪜</div>
   <span className="game-category">
@@ -2080,7 +2161,9 @@ if (page === 'calendar') {
     Play now
   </button>
 </article>
+)}
 
+{selectedTopic === 'Weather' && (
 <article className="game-card">
   <div className="game-icon">🐍☀️</div>
   <span className="game-category">WEATHER</span>
@@ -2096,7 +2179,9 @@ if (page === 'calendar') {
     Play now
   </button>
 </article>
+)}
 
+{selectedTopic === 'Seasons' && (
 <article className="game-card">
   <div className="game-icon">🐍🍂</div>
   <span className="game-category">SEASONS</span>
@@ -2112,7 +2197,9 @@ if (page === 'calendar') {
     Play now
   </button>
 </article>
+)}
 
+{selectedTopic === 'Basic Phonics' && (
 <article className="game-card">
   <div className="game-icon">🐍🔤</div>
   <span className="game-category">PHONICS</span>
@@ -2129,7 +2216,9 @@ if (page === 'calendar') {
     Play now
   </button>
 </article>
+)}
 
+{selectedTopic === 'Advanced Phonics' && (
 <article className="game-card">
   <div className="game-icon">🐍🔡</div>
   <span className="game-category">PHONICS</span>
@@ -2146,10 +2235,18 @@ if (page === 'calendar') {
     Play now
   </button>
 </article>
+)}
 
-<CalendarGameCards onPlay={startCalendarGame} />
+{selectedTopic && topicIds[selectedTopic] && (
+  <CalendarGameCards
+    onPlay={startCalendarGame}
+    selectedTopic={topicIds[selectedTopic]}
+  />
+)}
 
               {/* FUTURE GAMES */}
+{!selectedTopic && (
+  <>
 
               <article className="game-card">
                 <div className="game-icon">
@@ -2200,6 +2297,8 @@ if (page === 'calendar') {
                   Coming soon
                 </span>
               </article>
+  </>
+)}
             </div>
           </section>
 

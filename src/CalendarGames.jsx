@@ -2480,12 +2480,17 @@ const gameComponents = {
 // ==========================================
 
 export function CalendarGameCards({
-  onPlay
+  onPlay,
+  selectedTopic = null
 }) {
   return (
     <>
 
-      {Object.entries(allTopics).flatMap(
+      {Object.entries(allTopics)
+        .filter(([topicId]) =>
+          !selectedTopic || topicId === selectedTopic
+        )
+        .flatMap(
         ([topicId, topic]) =>
           gameFormats.map(format => (
 
