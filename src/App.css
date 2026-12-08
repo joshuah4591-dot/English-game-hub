@@ -1721,3 +1721,172 @@ footer p {
     font-size: 32px;
   }
 }
+
+
+/* ==========================================
+   CLASSROOM QUESTION AND ANSWER SCREEN FIT
+========================================== */
+
+.question-panel.classroom-question-popup {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%);
+  width: min(1200px, 94vw);
+  max-width: none;
+  max-height: none;
+  height: auto;
+  box-sizing: border-box;
+  overflow: visible;
+  z-index: 9999;
+  background: #ffffff;
+  padding: clamp(16px, 3vh, 32px);
+  border: 5px solid #caa0e9;
+  border-radius: 28px;
+  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.72);
+  text-align: center;
+}
+
+.classroom-question-popup .panel-eyebrow {
+  font-size: clamp(18px, 2vw, 26px);
+  margin: 0 0 10px;
+}
+
+.classroom-question-popup p {
+  font-size: clamp(22px, 3vw, 36px);
+  line-height: 1.25;
+  margin: 8px 0;
+}
+
+.classroom-question-popup .challenge-word {
+  font-size: clamp(32px, 4.5vw, 64px);
+  line-height: 1.25;
+  padding: clamp(12px, 2vh, 22px);
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.classroom-question-popup .challenge-word div {
+  line-height: 1.25 !important;
+}
+
+.classroom-question-popup .challenge-word img,
+.classroom-question-popup .challenge-word svg {
+  max-height: 29vh !important;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.classroom-question-popup .challenge-word button {
+  font-size: clamp(24px, 3vw, 40px) !important;
+  padding: 10px 18px !important;
+  line-height: 1.2 !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.classroom-question-popup .challenge-word
+div:has(> button + button) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px !important;
+}
+
+.classroom-question-popup .reveal-button,
+.classroom-question-popup .correct-button,
+.classroom-question-popup .incorrect-button {
+  font-size: clamp(20px, 2.5vw, 32px);
+  padding: 12px 20px;
+  line-height: 1.2;
+}
+
+.classroom-question-popup .reveal-button {
+  margin-bottom: 10px;
+}
+
+/* Answer reveal: fit entire card without scrolling */
+
+.celebration-overlay .celebration-card {
+  width: min(1200px, 94vw);
+  max-width: none;
+  max-height: none;
+  height: auto;
+  overflow: visible;
+  box-sizing: border-box;
+  padding: clamp(14px, 2.5vh, 28px);
+}
+
+.celebration-card .celebration-heading {
+  font-size: clamp(26px, 4vw, 48px);
+  margin: 6px 0;
+}
+
+.celebration-card .celebration-original {
+  font-size: clamp(26px, 3.8vw, 48px);
+  line-height: 1.25;
+  margin: 10px 0;
+  padding: 8px 12px;
+}
+
+.celebration-card .celebration-question-content {
+  gap: 10px;
+  line-height: 1.25;
+}
+
+.celebration-card .celebration-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.celebration-card .celebration-option {
+  font-size: clamp(22px, 2.8vw, 36px);
+  padding: 6px 12px;
+  line-height: 1.2;
+}
+
+.celebration-card img,
+.celebration-card svg {
+  max-height: 24vh !important;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.celebration-card .celebration-arrow {
+  margin: 6px 0;
+}
+
+.celebration-card .celebration-answer-box {
+  padding: 12px 18px;
+  margin-top: 8px;
+}
+
+.celebration-card .celebration-answer-label {
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+
+.celebration-card .celebration-answer {
+  font-size: clamp(32px, 5vw, 70px);
+  line-height: 1.2;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+
+.celebration-card .celebration-footer {
+  margin: 10px 0;
+  line-height: 1.2;
+}
+
+@media (max-width: 600px) {
+  .classroom-question-popup .challenge-word {
+    font-size: 30px;
+  }
+
+  .classroom-question-popup .challenge-word
+  div:has(> button + button),
+  .celebration-card .celebration-options {
+    grid-template-columns: 1fr;
+  }
+}

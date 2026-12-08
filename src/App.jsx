@@ -749,11 +749,11 @@ const connections = [
     from: 22,
     to: 9,
     file: '/snake2.png',
-    x: 237,
+    x: 190,
     y: 155,
     width: 131,
     height: 199,
-    angle: 25
+    angle: 0
   },
   {
     type: 'snake',
@@ -1024,11 +1024,83 @@ function Dice3D({ value, rolling }) {
 // ANSWER CELEBRATION
 // ==========================================
 
+function useClassroomPopupFit(active, selector, contentKey) {
+  useEffect(() => {
+    if (!active) return
+
+    let frame = 0
+    let observer
+
+    function fit() {
+      const panel = document.querySelector(selector)
+      if (!panel) return
+
+      panel.style.zoom = '1'
+
+      const availableHeight = window.innerHeight * 0.92
+      const availableWidth = window.innerWidth * 0.94
+
+      const height = panel.scrollHeight +
+        panel.offsetHeight - panel.clientHeight
+
+      const width = panel.offsetWidth
+
+      const scale = Math.min(
+        1,
+        availableHeight / Math.max(1, height),
+        availableWidth / Math.max(1, width)
+      )
+
+      panel.style.zoom = String(scale)
+    }
+
+    function requestFit() {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(fit)
+    }
+
+    const panel = document.querySelector(selector)
+
+    requestFit()
+
+    window.addEventListener('resize', requestFit)
+
+    if (panel) {
+      panel.addEventListener('load', requestFit, true)
+
+      observer = new MutationObserver(requestFit)
+
+      observer.observe(panel, {
+        childList: true,
+        subtree: true,
+        characterData: true
+      })
+    }
+
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', requestFit)
+      observer?.disconnect()
+
+      if (panel) {
+        panel.removeEventListener('load', requestFit, true)
+        panel.style.zoom = ''
+      }
+    }
+  }, [active, selector, contentKey])
+}
+
 function AnswerCelebration({
   question,
   topic,
   onClose
 }) {
+  useClassroomPopupFit(
+    true,
+    '.celebration-card',
+    question
+  )
+
   const colors = [
     '#ffd700',
     '#ff6b6b',
@@ -1303,6 +1375,12 @@ function startCalendarGame(game, topic) {
   const [moving, setMoving] = useState(false)
   const [question, setQuestion] = useState(null)
 
+  useClassroomPopupFit(
+    question !== null,
+    '.classroom-question-popup',
+    question
+  )
+
   const [answerPopup, setAnswerPopup] =
     useState(false)
 
@@ -1575,6 +1653,44 @@ function startCalendarGame(game, topic) {
       }
 
       moveTeam(current, destination, () => {
+        const special = connectionAt[destination]
+
+        if (special?.type === 'snake') {
+          setQuestion(null)
+          setAnswerPopup(false)
+
+          const snakeMessage =
+            `🐍 Oh no! ${teams[turn].name} slides down to square ${special.to}!`
+
+          setMessage(snakeMessage)
+
+          moveSpecial(
+            destination,
+            special.to,
+            () => nextTurn(snakeMessage, special.to)
+          )
+
+          return
+        }
+
+        if (special?.type === 'trap') {
+          setQuestion(null)
+          setAnswerPopup(false)
+          setBoardShaking(true)
+
+          const trapMessage =
+            `💀 Oh no! ${teams[turn].name} must return to START!`
+
+          setMessage(trapMessage)
+
+          moveSpecial(destination, 0, () => {
+            setBoardShaking(false)
+            nextTurn(trapMessage, 0)
+          })
+
+          return
+        }
+
         setQuestion(destination)
         setAnswerPopup(false)
 
@@ -2952,30 +3068,11 @@ if (page === 'calendar') {
               {/* QUESTION PANEL */}
 
               <section
-  className="question-panel"
-  style={
-    (isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isPercentageTopic(gameType)) &&
-    question !== null &&
-    !answerPopup &&
-    topic.sentences?.[question - 1]
-      ? {
-          position: 'fixed',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: 'min(850px, 90vw)',
-          maxHeight: '90vh',
-          overflowY: 'auto',
-          boxSizing: 'border-box',
-          zIndex: 9999,
-          background: '#ffffff',
-          padding: '30px',
-          borderRadius: '28px',
-          boxShadow: '0 0 0 200vmax rgba(0,0,0,0.65)',
-          textAlign: 'center'
-        }
-      : undefined
-  }
+  className={`question-panel ${
+    question !== null && !answerPopup
+      ? 'classroom-question-popup'
+      : ''
+  }`}
 >
                 <span className="panel-eyebrow">
                   ✨ {
