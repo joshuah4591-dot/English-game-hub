@@ -1,4 +1,10 @@
 import {
+  isCausativeTopic,
+  makeCausativeMemory,
+  makeCausativeTrain
+} from './CausativeQuestions'
+
+import {
   isPrepositionTopic,
   makePrepositionMemory,
   makePrepositionTrain
@@ -102,7 +108,7 @@ function playSound(correct, muted) {
 function getGameTitle(format, topicId) {
   const type = allTopics[topicId]?.type
 
-  if (type === 'grammar' || type === 'tense' || type === 'weather' || type === 'phonics' || type === 'prepositions') {
+  if (type === 'grammar' || type === 'tense' || type === 'weather' || type === 'phonics' || type === 'prepositions' || type === 'causative') {
     if (format.id === 'race') {
       return 'Grammar Race'
     }
@@ -1293,7 +1299,9 @@ function GrammarTrain({
 }
 
 function makeSentenceTrainQuestions(topicId, difficulty) {
-  return isPrepositionTopic(topicId)
+  return isCausativeTopic(topicId)
+    ? makeCausativeTrain(topicId, difficulty)
+    : isPrepositionTopic(topicId)
     ? makePrepositionTrain(topicId, difficulty)
     : isPlacesTopic(topicId)
     ? makePlacesTrain(topicId, difficulty)
@@ -1757,7 +1765,7 @@ function TrainGame(props) {
   ) {
     return <VocabularyTrain {...props} />
   }
-  if (isPrepositionTopic(props.topicId) || isTenseTopic(props.topicId) || isWeatherTopic(props.topicId) || isPlacesTopic(props.topicId)) {
+  if (isCausativeTopic(props.topicId) || isPrepositionTopic(props.topicId) || isTenseTopic(props.topicId) || isWeatherTopic(props.topicId) || isPlacesTopic(props.topicId)) {
     return <SentenceTrain {...props} />
   }
   const topic = allTopics[props.topicId]
@@ -2273,7 +2281,9 @@ const adjustablePairs =
 
     locked.current = false
 
-    let newCards = isPrepositionTopic(topicId)
+    let newCards = isCausativeTopic(topicId)
+      ? makeCausativeMemory(topicId, difficulty)
+      : isPrepositionTopic(topicId)
       ? makePrepositionMemory(topicId, difficulty)
       : phonics
       ? makePhonicsMemory(topicId, difficulty)
@@ -2752,7 +2762,7 @@ export default function CalendarGames({
 
       </div>
 
-      {(isPrepositionTopic(topicId) || isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
+      {(isCausativeTopic(topicId) || isPrepositionTopic(topicId) || isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
         <div className="cg-action-row">
           {difficultyLevels.map(level => (
             <button

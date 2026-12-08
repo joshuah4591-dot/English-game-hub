@@ -1,4 +1,9 @@
 import {
+  isCausativeTopic,
+  makeCausativeBoard
+} from './CausativeQuestions'
+
+import {
   isPrepositionTopic,
   makePrepositionBoard
 } from './PrepositionQuestions'
@@ -1184,6 +1189,7 @@ export default function App() {
     'Comparatives & Superlatives': 'comparatives',
     'Present Simple': 'presentSimple',
     'Present Continuous': 'presentContinuous',
+    'Causative Verbs': 'causativeVerbs',
     'Prepositions of Place': 'prepositionsOfPlace',
     'Places Around Town': 'placesAroundTown',
     'Weather': 'weather',
@@ -1209,7 +1215,7 @@ function startCalendarGame(game, topic) {
   const [difficulty, setDifficulty] = useState('mixed')
   const [tenseBoard, setTenseBoard] = useState(null)
 
-  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType))
+  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType))
     ? tenseBoard
     : gameTopics[gameType]
 
@@ -1301,7 +1307,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty('mixed')
 
-    if (isPrepositionTopic(type)) {
+    if (isCausativeTopic(type)) {
+      setTenseBoard(makeCausativeBoard(type, 'mixed'))
+    } else if (isPrepositionTopic(type)) {
       setTenseBoard(makePrepositionBoard(type, 'mixed'))
     } else if (isPlacesTopic(type)) {
       setTenseBoard(makePlacesBoard(type, 'mixed'))
@@ -1325,7 +1333,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty(level)
     setTenseBoard(
-      isPrepositionTopic(gameType)
+      isCausativeTopic(gameType)
+        ? makeCausativeBoard(gameType, level)
+        : isPrepositionTopic(gameType)
         ? makePrepositionBoard(gameType, level)
         : isPlacesTopic(gameType)
         ? makePlacesBoard(gameType, level)
@@ -2205,6 +2215,25 @@ if (page === 'calendar') {
 </article>
 )}
 
+{selectedTopic === 'Causative Verbs' && (
+  <article className="game-card">
+    <div className="game-icon">🐍🗣️</div>
+    <span className="game-category">GRAMMAR</span>
+    <h3>Snakes &amp; Ladders</h3>
+    <h4>Causative Verbs</h4>
+    <p>
+      Practise let, make, have and get.
+      Choose the correct meaning and verb form.
+    </p>
+    <button
+      className="play-button"
+      onClick={() => startGame('causativeVerbs')}
+    >
+      Play now
+    </button>
+  </article>
+)}
+
 {selectedTopic === 'Prepositions of Place' && (
   <article className="game-card">
     <div className="game-icon">🐍📦</div>
@@ -2492,7 +2521,7 @@ if (page === 'calendar') {
             </div>
           </div>
 
-          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType)) && (
+          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType)) && (
   <div
     className="cg-page"
     style={{
@@ -2753,7 +2782,7 @@ if (page === 'calendar') {
               <section
   className="question-panel"
   style={
-    (isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType)) &&
+    (isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType)) &&
     question !== null &&
     !answerPopup &&
     topic.sentences?.[question - 1]
@@ -2793,7 +2822,7 @@ if (page === 'calendar') {
                     </p>
 
                     <div className="challenge-word">
-                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType)) &&
+                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType)) &&
                        topic.sentences?.[question - 1] ? (
                         <>
                           {(topic.pictures?.[question - 1] ||
