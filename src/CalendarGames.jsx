@@ -1,3 +1,9 @@
+import {
+  isPercentageTopic,
+  makePercentageMemory,
+  makePercentageTrain
+} from './PercentageQuestions'
+
 import FractionText from './FractionText'
 
 import {
@@ -127,6 +133,21 @@ function playSound(correct, muted) {
 
 function getGameTitle(format, topicId) {
   const type = allTopics[topicId]?.type
+
+  if (isPercentageTopic(topicId)) {
+    const titles = {
+      race: 'Percentage Race',
+      balloon: 'Percentage Balloon Pop',
+      treasure: 'Percentage Treasure Hunt',
+      mole: 'Percentage Whack-a-Mole',
+      memory: 'Percentage Memory Match',
+      train: 'Percentage Ordering Train'
+    }
+
+    if (titles[format.id]) {
+      return titles[format.id]
+    }
+  }
 
   if (isFractionTopic(topicId)) {
     const titles = {
@@ -1805,7 +1826,9 @@ function VisualOrderingTrain({
   onBack
 }) {
   const [rounds, setRounds] = useState(
-    () => isFractionTopic(topicId)
+    () => isPercentageTopic(topicId)
+      ? makePercentageTrain(topicId, difficulty)
+      : isFractionTopic(topicId)
       ? makeFractionTrain(topicId, difficulty)
       : makeShapeSizeTrain(topicId, difficulty)
   )
@@ -1825,7 +1848,7 @@ function VisualOrderingTrain({
 
     if (item.id !== round.answer[selected.length]) {
       setFeedback(
-        isFractionTopic(topicId)
+        (isPercentageTopic(topicId) || isFractionTopic(topicId))
           ? 'Not quite! Try another card.'
           : 'Not quite! Try another shape.'
       )
@@ -1839,7 +1862,7 @@ function VisualOrderingTrain({
     setFeedback(
       next.length === round.answer.length
         ? 'Excellent! Correct order!'
-        : isFractionTopic(topicId)
+        : (isPercentageTopic(topicId) || isFractionTopic(topicId))
         ? 'Well done! Choose the next card.'
         : 'Well done! Choose the next shape.'
     )
@@ -1860,7 +1883,9 @@ function VisualOrderingTrain({
 
   function restart() {
     setRounds(
-      isFractionTopic(topicId)
+      isPercentageTopic(topicId)
+        ? makePercentageTrain(topicId, difficulty)
+        : isFractionTopic(topicId)
         ? makeFractionTrain(topicId, difficulty)
         : makeShapeSizeTrain(topicId, difficulty)
     )
@@ -1927,7 +1952,9 @@ function VisualOrderingTrain({
   return (
     <section style={panelStyle}>
       <h2>
-        {isFractionTopic(topicId)
+        {isPercentageTopic(topicId)
+          ? '🚂 Percentage Ordering Train'
+          : isFractionTopic(topicId)
           ? '🚂 Fraction Ordering Train'
           : '🚂 Shape Ordering Train'}
       </h2>
@@ -1967,7 +1994,7 @@ function VisualOrderingTrain({
               {item ? (
                 <img
                   src={item.picture}
-                  alt={isFractionTopic(topicId) ? item.size : item.size + ' shape'}
+                  alt={(isPercentageTopic(topicId) || isFractionTopic(topicId)) ? item.size : item.size + ' shape'}
                   style={imageStyle}
                 />
               ) : (
@@ -1981,7 +2008,7 @@ function VisualOrderingTrain({
       </div>
 
       <h3>
-        {isFractionTopic(topicId)
+        {(isPercentageTopic(topicId) || isFractionTopic(topicId))
           ? 'Choose the cards in the correct numerical order.'
           : 'Choose the shapes in the correct order.'}
       </h3>
@@ -1995,7 +2022,7 @@ function VisualOrderingTrain({
               key={item.id}
               disabled={used || correct}
               onClick={() => choose(item)}
-              aria-label={isFractionTopic(topicId) ? item.size : item.size + ' shape'}
+              aria-label={(isPercentageTopic(topicId) || isFractionTopic(topicId)) ? item.size : item.size + ' shape'}
               style={{
                 ...buttonStyle,
                 opacity: used ? 0.25 : 1,
@@ -2004,7 +2031,7 @@ function VisualOrderingTrain({
             >
               <img
                 src={item.picture}
-                alt={isFractionTopic(topicId) ? item.size : item.size + ' shape'}
+                alt={(isPercentageTopic(topicId) || isFractionTopic(topicId)) ? item.size : item.size + ' shape'}
                 style={imageStyle}
               />
             </button>
@@ -2048,7 +2075,7 @@ function VisualOrderingTrain({
 }
 
 function TrainGame(props) {
-  if (isFractionTopic(props.topicId) || isShapeSizeTopic(props.topicId)) {
+  if (isPercentageTopic(props.topicId) || isFractionTopic(props.topicId) || isShapeSizeTopic(props.topicId)) {
     return <VisualOrderingTrain {...props} />
   }
 
@@ -2581,7 +2608,9 @@ const adjustablePairs =
 
     locked.current = false
 
-    let newCards = isFractionTopic(topicId)
+    let newCards = isPercentageTopic(topicId)
+      ? makePercentageMemory(topicId, difficulty)
+      : isFractionTopic(topicId)
       ? makeFractionMemory(topicId, difficulty)
       : isShapeSizeTopic(topicId)
       ? makeShapeSizeMemory(topicId, difficulty)
@@ -3068,7 +3097,7 @@ export default function CalendarGames({
 
       </div>
 
-      {(isFractionTopic(topicId) || isShapeSizeTopic(topicId) || isObjectTopic(topicId) || isCausativeTopic(topicId) || isPrepositionTopic(topicId) || isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
+      {(isPercentageTopic(topicId) || isFractionTopic(topicId) || isShapeSizeTopic(topicId) || isObjectTopic(topicId) || isCausativeTopic(topicId) || isPrepositionTopic(topicId) || isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
         <div className="cg-action-row">
           {difficultyLevels.map(level => (
             <button

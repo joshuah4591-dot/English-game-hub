@@ -58,6 +58,7 @@ const categories = [
       'Subtraction with Fractions',
       'Multiplication with Fractions',
       'Division with Fractions',
+      'Percentages',
       'Quadrilaterals',
       'Triangles'
     ]

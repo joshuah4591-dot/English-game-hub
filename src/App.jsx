@@ -1,3 +1,9 @@
+import {
+  percentageTopics,
+  isPercentageTopic,
+  makePercentageBoard
+} from './PercentageQuestions'
+
 import FractionText from './FractionText'
 
 import {
@@ -1095,7 +1101,7 @@ function AnswerCelebration({
 
         <div className="celebration-original">
 
-          {Object.values(fractionTopics).some(
+          {Object.values({ ...fractionTopics, ...percentageTopics }).some(
             t => t.title === topic.title
           ) && topic.pictures?.[question - 1] && (
             <img
@@ -1145,7 +1151,7 @@ function AnswerCelebration({
                           key={optionIndex}
                           className="celebration-option"
                         >
-                          {Object.values(fractionTopics).some(
+                          {Object.values({ ...fractionTopics, ...percentageTopics }).some(
                             t => t.title === topic.title
                           )
                             ? <FractionText text={option.trim()} />
@@ -1154,7 +1160,7 @@ function AnswerCelebration({
                       ))}
                     </div>
                   ) : (
-                    Object.values(fractionTopics).some(
+                    Object.values({ ...fractionTopics, ...percentageTopics }).some(
                       t => t.title === topic.title
                     )
                       ? <FractionText text={line} />
@@ -1176,7 +1182,7 @@ function AnswerCelebration({
           </div>
 
           <div className="celebration-answer">
-            {Object.values(fractionTopics).some(
+            {Object.values({ ...fractionTopics, ...percentageTopics }).some(
               t => t.title === topic.title
             )
               ? <FractionText text={topic.answers[question - 1]} />
@@ -1257,6 +1263,7 @@ export default function App() {
     'Subtraction with Fractions': 'subtractingFractions',
     'Multiplication with Fractions': 'multiplyingFractions',
     'Division with Fractions': 'dividingFractions',
+    'Percentages': 'percentages',
     '2D Shapes - Size and Comparison': 'shapeSizeComparison',
     'Direct and Indirect Objects': 'directIndirectObjects',
     'Causative Verbs': 'causativeVerbs',
@@ -1285,7 +1292,7 @@ function startCalendarGame(game, topic) {
   const [difficulty, setDifficulty] = useState('mixed')
   const [tenseBoard, setTenseBoard] = useState(null)
 
-  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType))
+  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isPercentageTopic(gameType))
     ? tenseBoard
     : gameTopics[gameType]
 
@@ -1377,7 +1384,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty('mixed')
 
-    if (isFractionTopic(type)) {
+    if (isPercentageTopic(type)) {
+      setTenseBoard(makePercentageBoard(type, 'mixed'))
+    } else if (isFractionTopic(type)) {
       setTenseBoard(makeFractionBoard(type, 'mixed'))
     } else if (isShapeSizeTopic(type)) {
       setTenseBoard(makeShapeSizeBoard(type, 'mixed'))
@@ -1409,7 +1418,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty(level)
     setTenseBoard(
-      isFractionTopic(gameType)
+      isPercentageTopic(gameType)
+        ? makePercentageBoard(gameType, level)
+        : isFractionTopic(gameType)
         ? makeFractionBoard(gameType, level)
         : isShapeSizeTopic(gameType)
         ? makeShapeSizeBoard(gameType, level)
@@ -2297,6 +2308,25 @@ if (page === 'calendar') {
 </article>
 )}
 
+{selectedTopic === 'Percentages' && (
+  <article className="game-card">
+    <div className="game-icon">🐍💯</div>
+    <span className="game-category">MATHEMATICS</span>
+    <h3>Snakes &amp; Ladders</h3>
+    <h4>Percentages</h4>
+    <p>
+      Practise percentage conversions,
+      calculations, discounts and word problems.
+    </p>
+    <button
+      className="play-button"
+      onClick={() => startGame('percentages')}
+    >
+      Play now
+    </button>
+  </article>
+)}
+
 {Object.entries(fractionTopics)
   .filter(([id, item]) => item.title === selectedTopic)
   .map(([id, item]) => (
@@ -2663,7 +2693,7 @@ if (page === 'calendar') {
             </div>
           </div>
 
-          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType)) && (
+          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isPercentageTopic(gameType)) && (
   <div
     className="cg-page"
     style={{
@@ -2924,7 +2954,7 @@ if (page === 'calendar') {
               <section
   className="question-panel"
   style={
-    (isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType)) &&
+    (isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isPercentageTopic(gameType)) &&
     question !== null &&
     !answerPopup &&
     topic.sentences?.[question - 1]
@@ -2964,7 +2994,7 @@ if (page === 'calendar') {
                     </p>
 
                     <div className="challenge-word">
-                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType)) &&
+                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isPercentageTopic(gameType)) &&
                        topic.sentences?.[question - 1] ? (
                         <>
                           {(topic.pictures?.[question - 1] ||
@@ -2975,7 +3005,7 @@ if (page === 'calendar') {
                               textAlign: 'center',
                               marginBottom: '15px'
                             }}>
-                              {(isPrepositionTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType)) ? (
+                              {(isPrepositionTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isPercentageTopic(gameType)) ? (
   <img
     src={topic.pictures?.[question - 1]}
     alt="Position illustration"
@@ -3000,13 +3030,13 @@ if (page === 'calendar') {
                             lineHeight: 1.4,
                             marginBottom: '20px'
                           }}>
-                            {isFractionTopic(gameType) ? (
+                            {(isFractionTopic(gameType) || isPercentageTopic(gameType)) ? (
                               <FractionText
                                 text={topic.sentences[question - 1].split('\n')[0]}
                               />
                             ) : topic.sentences[question - 1]
                               .replace(
-  topic.pictures?.[question - 1] && !isPrepositionTopic(gameType) && !isShapeSizeTopic(gameType) && !isFractionTopic(gameType)
+  topic.pictures?.[question - 1] && !isPrepositionTopic(gameType) && !isShapeSizeTopic(gameType) && !isFractionTopic(gameType) && !isPercentageTopic(gameType)
     ? /^\S+ /
     : /^(\S+) (?=What does this picture show\?|Which season does this picture represent\?)/,
   ''
@@ -3051,7 +3081,7 @@ if (page === 'calendar') {
                                     e.currentTarget.style.background = '#f3e8ff'
                                   }}
                                 >
-                                  {isFractionTopic(gameType)
+                                  {(isFractionTopic(gameType) || isPercentageTopic(gameType))
                                     ? <FractionText text={choice} />
                                     : choice}
                                 </button>
