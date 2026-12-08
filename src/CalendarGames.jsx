@@ -1,3 +1,11 @@
+import FractionText from './FractionText'
+
+import {
+  isFractionTopic,
+  makeFractionMemory,
+  makeFractionTrain
+} from './FractionQuestions'
+
 import {
   isShapeSizeTopic,
   makeShapeSizeMemory,
@@ -119,6 +127,21 @@ function playSound(correct, muted) {
 
 function getGameTitle(format, topicId) {
   const type = allTopics[topicId]?.type
+
+  if (isFractionTopic(topicId)) {
+    const titles = {
+      race: 'Fraction Race',
+      balloon: 'Fraction Balloon Pop',
+      treasure: 'Fraction Treasure Hunt',
+      mole: 'Fraction Whack-a-Mole',
+      memory: 'Fraction Memory Match',
+      train: 'Fraction Ordering Train'
+    }
+
+    if (titles[format.id]) {
+      return titles[format.id]
+    }
+  }
 
   if (type === 'grammar' || type === 'tense' || type === 'weather' || type === 'phonics' || type === 'prepositions' || type === 'causative' || type === 'objects') {
     if (format.id === 'race') {
@@ -262,7 +285,11 @@ function QuestionCard({
   return (
     <div className="cg-question-card">
 
-      <h2>{question.prompt}</h2>
+      <h2>
+        {question.fraction
+          ? <FractionText text={question.prompt} />
+          : question.prompt}
+      </h2>
 
       <QuestionPicture
         picture={question.picture}
@@ -287,7 +314,9 @@ function QuestionCard({
               disabled={locked}
               onClick={() => onAnswer(choice)}
             >
-              {choice}
+              {question.fraction
+                ? <FractionText text={choice} />
+                : choice}
             </button>
           )
         })}
@@ -1776,7 +1805,9 @@ function VisualOrderingTrain({
   onBack
 }) {
   const [rounds, setRounds] = useState(
-    () => makeShapeSizeTrain(topicId, difficulty)
+    () => isFractionTopic(topicId)
+      ? makeFractionTrain(topicId, difficulty)
+      : makeShapeSizeTrain(topicId, difficulty)
   )
 
   const [index, setIndex] = useState(0)
@@ -1793,7 +1824,11 @@ function VisualOrderingTrain({
     }
 
     if (item.id !== round.answer[selected.length]) {
-      setFeedback('Not quite! Try another shape.')
+      setFeedback(
+        isFractionTopic(topicId)
+          ? 'Not quite! Try another card.'
+          : 'Not quite! Try another shape.'
+      )
       return
     }
 
@@ -1804,6 +1839,8 @@ function VisualOrderingTrain({
     setFeedback(
       next.length === round.answer.length
         ? 'Excellent! Correct order!'
+        : isFractionTopic(topicId)
+        ? 'Well done! Choose the next card.'
         : 'Well done! Choose the next shape.'
     )
   }
@@ -1822,7 +1859,11 @@ function VisualOrderingTrain({
   }
 
   function restart() {
-    setRounds(makeShapeSizeTrain(topicId, difficulty))
+    setRounds(
+      isFractionTopic(topicId)
+        ? makeFractionTrain(topicId, difficulty)
+        : makeShapeSizeTrain(topicId, difficulty)
+    )
     setIndex(0)
     setSelected([])
     setFeedback('')
@@ -1885,7 +1926,11 @@ function VisualOrderingTrain({
 
   return (
     <section style={panelStyle}>
-      <h2>🚂 Shape Ordering Train</h2>
+      <h2>
+        {isFractionTopic(topicId)
+          ? '🚂 Fraction Ordering Train'
+          : '🚂 Shape Ordering Train'}
+      </h2>
 
       <p>
         Round {index + 1} of {rounds.length}
@@ -1922,7 +1967,7 @@ function VisualOrderingTrain({
               {item ? (
                 <img
                   src={item.picture}
-                  alt={item.size + ' shape'}
+                  alt={isFractionTopic(topicId) ? item.size : item.size + ' shape'}
                   style={imageStyle}
                 />
               ) : (
@@ -1935,7 +1980,11 @@ function VisualOrderingTrain({
         })}
       </div>
 
-      <h3>Choose the shapes in the correct order.</h3>
+      <h3>
+        {isFractionTopic(topicId)
+          ? 'Choose the cards in the correct numerical order.'
+          : 'Choose the shapes in the correct order.'}
+      </h3>
 
       <div style={rowStyle}>
         {round.items.map(item => {
@@ -1946,7 +1995,7 @@ function VisualOrderingTrain({
               key={item.id}
               disabled={used || correct}
               onClick={() => choose(item)}
-              aria-label={item.size + ' shape'}
+              aria-label={isFractionTopic(topicId) ? item.size : item.size + ' shape'}
               style={{
                 ...buttonStyle,
                 opacity: used ? 0.25 : 1,
@@ -1955,7 +2004,7 @@ function VisualOrderingTrain({
             >
               <img
                 src={item.picture}
-                alt={item.size + ' shape'}
+                alt={isFractionTopic(topicId) ? item.size : item.size + ' shape'}
                 style={imageStyle}
               />
             </button>
@@ -1999,7 +2048,7 @@ function VisualOrderingTrain({
 }
 
 function TrainGame(props) {
-  if (isShapeSizeTopic(props.topicId)) {
+  if (isFractionTopic(props.topicId) || isShapeSizeTopic(props.topicId)) {
     return <VisualOrderingTrain {...props} />
   }
 
@@ -2070,7 +2119,7 @@ function BalloonGame({
       </div>
 
       <h2 className="cg-big-question">
-        {game.question.prompt}
+        {game.question.fraction ? <FractionText text={game.question.prompt} /> : game.question.prompt}
       </h2>
 
       <QuestionPicture
@@ -2128,6 +2177,8 @@ function BalloonGame({
                 >
                   {selected && correct
                     ? '💥'
+                    : game.question.fraction
+                    ? <FractionText text={choice} />
                     : choice}
                 </button>
 
@@ -2398,7 +2449,7 @@ function MoleGame({
       </div>
 
       <h2 className="cg-big-question">
-        {game.question.prompt}
+        {game.question.fraction ? <FractionText text={game.question.prompt} /> : game.question.prompt}
       </h2>
 
       <QuestionPicture
@@ -2444,7 +2495,9 @@ function MoleGame({
               </div>
 
               <strong className="cg-mole-word">
-                {choice}
+                {game.question.fraction
+                  ? <FractionText text={choice} />
+                  : choice}
               </strong>
 
             </button>
@@ -2528,7 +2581,9 @@ const adjustablePairs =
 
     locked.current = false
 
-    let newCards = isShapeSizeTopic(topicId)
+    let newCards = isFractionTopic(topicId)
+      ? makeFractionMemory(topicId, difficulty)
+      : isShapeSizeTopic(topicId)
       ? makeShapeSizeMemory(topicId, difficulty)
       : isObjectTopic(topicId)
       ? makeObjectMemory(topicId, difficulty)
@@ -3013,7 +3068,7 @@ export default function CalendarGames({
 
       </div>
 
-      {(isShapeSizeTopic(topicId) || isObjectTopic(topicId) || isCausativeTopic(topicId) || isPrepositionTopic(topicId) || isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
+      {(isFractionTopic(topicId) || isShapeSizeTopic(topicId) || isObjectTopic(topicId) || isCausativeTopic(topicId) || isPrepositionTopic(topicId) || isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
         <div className="cg-action-row">
           {difficultyLevels.map(level => (
             <button

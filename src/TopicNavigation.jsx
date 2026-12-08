@@ -52,6 +52,12 @@ const categories = [
       'Division',
       'Basic Shapes',
       '2D Shapes - Size and Comparison',
+      'Understanding Fractions',
+      'Comparing Fractions',
+      'Addition with Fractions',
+      'Subtraction with Fractions',
+      'Multiplication with Fractions',
+      'Division with Fractions',
       'Quadrilaterals',
       'Triangles'
     ]

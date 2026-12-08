@@ -1,4 +1,10 @@
 import {
+  fractionTopics,
+  isFractionTopic,
+  makeFractionQuestions
+} from './FractionQuestions'
+
+import {
   shapeSizeTopics,
   isShapeSizeTopic,
   makeShapeSizeQuestions
@@ -309,6 +315,11 @@ export function makeQuestions(topicId, difficulty = 'mixed') {
   if (isPhonicsTopic(topicId)) {
     return makePhonicsQuestions(topicId, difficulty)
   }
+  if (isFractionTopic(topicId)) {
+    return makeFractionQuestions(topicId, difficulty)
+      .map(q => ({ ...q, fraction: true }))
+  }
+
   if (isShapeSizeTopic(topicId)) {
     return makeShapeSizeQuestions(topicId, difficulty)
   }
@@ -816,5 +827,6 @@ export const allTopics = {
   ...prepositionTopics,
   ...causativeTopics,
   ...objectTopics,
-  ...shapeSizeTopics
+  ...shapeSizeTopics,
+  ...fractionTopics
 }
