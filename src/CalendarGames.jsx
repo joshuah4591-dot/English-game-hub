@@ -1,4 +1,10 @@
 import {
+  isObjectTopic,
+  makeObjectMemory,
+  makeObjectTrain
+} from './ObjectQuestions'
+
+import {
   isCausativeTopic,
   makeCausativeMemory,
   makeCausativeTrain
@@ -108,7 +114,7 @@ function playSound(correct, muted) {
 function getGameTitle(format, topicId) {
   const type = allTopics[topicId]?.type
 
-  if (type === 'grammar' || type === 'tense' || type === 'weather' || type === 'phonics' || type === 'prepositions' || type === 'causative') {
+  if (type === 'grammar' || type === 'tense' || type === 'weather' || type === 'phonics' || type === 'prepositions' || type === 'causative' || type === 'objects') {
     if (format.id === 'race') {
       return 'Grammar Race'
     }
@@ -1299,7 +1305,9 @@ function GrammarTrain({
 }
 
 function makeSentenceTrainQuestions(topicId, difficulty) {
-  return isCausativeTopic(topicId)
+  return isObjectTopic(topicId)
+    ? makeObjectTrain(topicId, difficulty)
+    : isCausativeTopic(topicId)
     ? makeCausativeTrain(topicId, difficulty)
     : isPrepositionTopic(topicId)
     ? makePrepositionTrain(topicId, difficulty)
@@ -1765,7 +1773,7 @@ function TrainGame(props) {
   ) {
     return <VocabularyTrain {...props} />
   }
-  if (isCausativeTopic(props.topicId) || isPrepositionTopic(props.topicId) || isTenseTopic(props.topicId) || isWeatherTopic(props.topicId) || isPlacesTopic(props.topicId)) {
+  if (isObjectTopic(props.topicId) || isCausativeTopic(props.topicId) || isPrepositionTopic(props.topicId) || isTenseTopic(props.topicId) || isWeatherTopic(props.topicId) || isPlacesTopic(props.topicId)) {
     return <SentenceTrain {...props} />
   }
   const topic = allTopics[props.topicId]
@@ -2281,7 +2289,9 @@ const adjustablePairs =
 
     locked.current = false
 
-    let newCards = isCausativeTopic(topicId)
+    let newCards = isObjectTopic(topicId)
+      ? makeObjectMemory(topicId, difficulty)
+      : isCausativeTopic(topicId)
       ? makeCausativeMemory(topicId, difficulty)
       : isPrepositionTopic(topicId)
       ? makePrepositionMemory(topicId, difficulty)
@@ -2762,7 +2772,7 @@ export default function CalendarGames({
 
       </div>
 
-      {(isCausativeTopic(topicId) || isPrepositionTopic(topicId) || isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
+      {(isObjectTopic(topicId) || isCausativeTopic(topicId) || isPrepositionTopic(topicId) || isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
         <div className="cg-action-row">
           {difficultyLevels.map(level => (
             <button

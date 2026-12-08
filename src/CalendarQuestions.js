@@ -1,4 +1,10 @@
 import {
+  objectTopics,
+  isObjectTopic,
+  makeObjectQuestions
+} from './ObjectQuestions'
+
+import {
   causativeTopics,
   isCausativeTopic,
   makeCausativeQuestions
@@ -297,6 +303,10 @@ export function makeQuestions(topicId, difficulty = 'mixed') {
   if (isPhonicsTopic(topicId)) {
     return makePhonicsQuestions(topicId, difficulty)
   }
+  if (isObjectTopic(topicId)) {
+    return makeObjectQuestions(topicId, difficulty)
+  }
+
   if (isCausativeTopic(topicId)) {
     return makeCausativeQuestions(topicId, difficulty)
   }
@@ -794,5 +804,6 @@ export const allTopics = {
   ...phonicsTopics,
   ...placesTopics,
   ...prepositionTopics,
-  ...causativeTopics
+  ...causativeTopics,
+  ...objectTopics
 }

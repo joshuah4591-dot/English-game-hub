@@ -1,4 +1,9 @@
 import {
+  isObjectTopic,
+  makeObjectBoard
+} from './ObjectQuestions'
+
+import {
   isCausativeTopic,
   makeCausativeBoard
 } from './CausativeQuestions'
@@ -1189,6 +1194,7 @@ export default function App() {
     'Comparatives & Superlatives': 'comparatives',
     'Present Simple': 'presentSimple',
     'Present Continuous': 'presentContinuous',
+    'Direct and Indirect Objects': 'directIndirectObjects',
     'Causative Verbs': 'causativeVerbs',
     'Prepositions of Place': 'prepositionsOfPlace',
     'Places Around Town': 'placesAroundTown',
@@ -1215,7 +1221,7 @@ function startCalendarGame(game, topic) {
   const [difficulty, setDifficulty] = useState('mixed')
   const [tenseBoard, setTenseBoard] = useState(null)
 
-  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType))
+  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType))
     ? tenseBoard
     : gameTopics[gameType]
 
@@ -1307,7 +1313,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty('mixed')
 
-    if (isCausativeTopic(type)) {
+    if (isObjectTopic(type)) {
+      setTenseBoard(makeObjectBoard(type, 'mixed'))
+    } else if (isCausativeTopic(type)) {
       setTenseBoard(makeCausativeBoard(type, 'mixed'))
     } else if (isPrepositionTopic(type)) {
       setTenseBoard(makePrepositionBoard(type, 'mixed'))
@@ -1333,7 +1341,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty(level)
     setTenseBoard(
-      isCausativeTopic(gameType)
+      isObjectTopic(gameType)
+        ? makeObjectBoard(gameType, level)
+        : isCausativeTopic(gameType)
         ? makeCausativeBoard(gameType, level)
         : isPrepositionTopic(gameType)
         ? makePrepositionBoard(gameType, level)
@@ -2215,6 +2225,26 @@ if (page === 'calendar') {
 </article>
 )}
 
+{selectedTopic === 'Direct and Indirect Objects' && (
+  <article className="game-card">
+    <div className="game-icon">🐍📝</div>
+    <span className="game-category">GRAMMAR</span>
+    <h3>Snakes &amp; Ladders</h3>
+    <h4>Direct and Indirect Objects</h4>
+    <p>
+      Identify direct and indirect objects,
+      practise sentence structure and
+      rearrange double-object sentences.
+    </p>
+    <button
+      className="play-button"
+      onClick={() => startGame('directIndirectObjects')}
+    >
+      Play now
+    </button>
+  </article>
+)}
+
 {selectedTopic === 'Causative Verbs' && (
   <article className="game-card">
     <div className="game-icon">🐍🗣️</div>
@@ -2521,7 +2551,7 @@ if (page === 'calendar') {
             </div>
           </div>
 
-          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType)) && (
+          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType)) && (
   <div
     className="cg-page"
     style={{
@@ -2782,7 +2812,7 @@ if (page === 'calendar') {
               <section
   className="question-panel"
   style={
-    (isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType)) &&
+    (isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType)) &&
     question !== null &&
     !answerPopup &&
     topic.sentences?.[question - 1]
@@ -2822,7 +2852,7 @@ if (page === 'calendar') {
                     </p>
 
                     <div className="challenge-word">
-                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType)) &&
+                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType)) &&
                        topic.sentences?.[question - 1] ? (
                         <>
                           {(topic.pictures?.[question - 1] ||
