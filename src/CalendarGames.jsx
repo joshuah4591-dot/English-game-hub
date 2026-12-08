@@ -1,4 +1,10 @@
 import {
+  isShapeSizeTopic,
+  makeShapeSizeMemory,
+  makeShapeSizeTrain
+} from './ShapeSizeQuestions'
+
+import {
   isObjectTopic,
   makeObjectMemory,
   makeObjectTrain
@@ -1763,7 +1769,240 @@ function PhonicsTrain({
   )
 }
 
+function VisualOrderingTrain({
+  topicId,
+  difficulty = 'mixed',
+  muted,
+  onBack
+}) {
+  const [rounds, setRounds] = useState(
+    () => makeShapeSizeTrain(topicId, difficulty)
+  )
+
+  const [index, setIndex] = useState(0)
+  const [selected, setSelected] = useState([])
+  const [feedback, setFeedback] = useState('')
+  const [finished, setFinished] = useState(false)
+
+  const round = rounds[index]
+  const correct = selected.length === round.answer.length
+
+  function choose(item) {
+    if (finished || correct || selected.includes(item.id)) {
+      return
+    }
+
+    if (item.id !== round.answer[selected.length]) {
+      setFeedback('Not quite! Try another shape.')
+      return
+    }
+
+    const next = [...selected, item.id]
+
+    setSelected(next)
+
+    setFeedback(
+      next.length === round.answer.length
+        ? 'Excellent! Correct order!'
+        : 'Well done! Choose the next shape.'
+    )
+  }
+
+  function nextRound() {
+    if (!correct) return
+
+    if (index + 1 >= rounds.length) {
+      setFinished(true)
+      return
+    }
+
+    setIndex(index + 1)
+    setSelected([])
+    setFeedback('')
+  }
+
+  function restart() {
+    setRounds(makeShapeSizeTrain(topicId, difficulty))
+    setIndex(0)
+    setSelected([])
+    setFeedback('')
+    setFinished(false)
+  }
+
+  const panelStyle = {
+    padding: '24px',
+    borderRadius: '24px',
+    background: '#f0f9ff',
+    color: '#1e293b',
+    textAlign: 'center',
+    maxWidth: '1000px',
+    margin: '20px auto'
+  }
+
+  const rowStyle = {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+    gap: '12px',
+    margin: '20px auto',
+    maxWidth: '720px'
+  }
+
+  const buttonStyle = {
+    background: '#ffffff',
+    border: '3px solid #93c5fd',
+    borderRadius: '18px',
+    padding: '8px',
+    minWidth: 0,
+    cursor: 'pointer'
+  }
+
+  const imageStyle = {
+    display: 'block',
+    width: '100%',
+    maxWidth: '180px',
+    margin: 'auto'
+  }
+
+  if (finished) {
+    return (
+      <section style={panelStyle}>
+        <div style={{ fontSize: '80px' }}>🏆</div>
+        <h1>Excellent work!</h1>
+        <h2>You completed all {rounds.length} rounds!</h2>
+
+        <div className="cg-action-row">
+          <button onClick={restart}>
+            Play again
+          </button>
+
+          <button onClick={onBack}>
+            Back to games
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <section style={panelStyle}>
+      <h2>🚂 Shape Ordering Train</h2>
+
+      <p>
+        Round {index + 1} of {rounds.length}
+      </p>
+
+      <h2 style={{ fontSize: 'clamp(22px, 4vw, 36px)' }}>
+        {round.prompt}
+      </h2>
+
+      <div style={{ fontSize: '45px' }}>
+        🚂
+      </div>
+
+      <div style={rowStyle}>
+        {round.answer.map((id, i) => {
+          const item = round.items.find(
+            x => x.id === selected[i]
+          )
+
+          return (
+            <div
+              key={i}
+              style={{
+                background: '#dbeafe',
+                border: '3px dashed #60a5fa',
+                borderRadius: '18px',
+                minHeight: '100px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                overflow: 'hidden'
+              }}
+            >
+              {item ? (
+                <img
+                  src={item.picture}
+                  alt={item.size + ' shape'}
+                  style={imageStyle}
+                />
+              ) : (
+                <span style={{ fontSize: '32px' }}>
+                  {i + 1}
+                </span>
+              )}
+            </div>
+          )
+        })}
+      </div>
+
+      <h3>Choose the shapes in the correct order.</h3>
+
+      <div style={rowStyle}>
+        {round.items.map(item => {
+          const used = selected.includes(item.id)
+
+          return (
+            <button
+              key={item.id}
+              disabled={used || correct}
+              onClick={() => choose(item)}
+              aria-label={item.size + ' shape'}
+              style={{
+                ...buttonStyle,
+                opacity: used ? 0.25 : 1,
+                cursor: used ? 'default' : 'pointer'
+              }}
+            >
+              <img
+                src={item.picture}
+                alt={item.size + ' shape'}
+                style={imageStyle}
+              />
+            </button>
+          )
+        })}
+      </div>
+
+      <p
+        role="status"
+        style={{
+          fontSize: '24px',
+          fontWeight: 800,
+          color: feedback.startsWith('Not')
+            ? '#dc2626'
+            : '#15803d',
+          minHeight: '36px'
+        }}
+      >
+        {feedback}
+      </p>
+
+      <div className="cg-action-row">
+        {correct && (
+          <button onClick={nextRound}>
+            {index + 1 === rounds.length
+              ? 'Finish'
+              : 'Next round'}
+          </button>
+        )}
+
+        <button onClick={restart}>
+          Restart
+        </button>
+
+        <button onClick={onBack}>
+          Back to games
+        </button>
+      </div>
+    </section>
+  )
+}
+
 function TrainGame(props) {
+  if (isShapeSizeTopic(props.topicId)) {
+    return <VisualOrderingTrain {...props} />
+  }
+
   if (isPhonicsTopic(props.topicId)) {
     return <PhonicsTrain {...props} />
   }
@@ -2289,7 +2528,9 @@ const adjustablePairs =
 
     locked.current = false
 
-    let newCards = isObjectTopic(topicId)
+    let newCards = isShapeSizeTopic(topicId)
+      ? makeShapeSizeMemory(topicId, difficulty)
+      : isObjectTopic(topicId)
       ? makeObjectMemory(topicId, difficulty)
       : isCausativeTopic(topicId)
       ? makeCausativeMemory(topicId, difficulty)
@@ -2772,7 +3013,7 @@ export default function CalendarGames({
 
       </div>
 
-      {(isObjectTopic(topicId) || isCausativeTopic(topicId) || isPrepositionTopic(topicId) || isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
+      {(isShapeSizeTopic(topicId) || isObjectTopic(topicId) || isCausativeTopic(topicId) || isPrepositionTopic(topicId) || isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
         <div className="cg-action-row">
           {difficultyLevels.map(level => (
             <button

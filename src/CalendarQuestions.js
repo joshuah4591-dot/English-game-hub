@@ -1,4 +1,10 @@
 import {
+  shapeSizeTopics,
+  isShapeSizeTopic,
+  makeShapeSizeQuestions
+} from './ShapeSizeQuestions'
+
+import {
   objectTopics,
   isObjectTopic,
   makeObjectQuestions
@@ -303,6 +309,10 @@ export function makeQuestions(topicId, difficulty = 'mixed') {
   if (isPhonicsTopic(topicId)) {
     return makePhonicsQuestions(topicId, difficulty)
   }
+  if (isShapeSizeTopic(topicId)) {
+    return makeShapeSizeQuestions(topicId, difficulty)
+  }
+
   if (isObjectTopic(topicId)) {
     return makeObjectQuestions(topicId, difficulty)
   }
@@ -805,5 +815,6 @@ export const allTopics = {
   ...placesTopics,
   ...prepositionTopics,
   ...causativeTopics,
-  ...objectTopics
+  ...objectTopics,
+  ...shapeSizeTopics
 }

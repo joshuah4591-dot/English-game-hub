@@ -1,4 +1,9 @@
 import {
+  isShapeSizeTopic,
+  makeShapeSizeBoard
+} from './ShapeSizeQuestions'
+
+import {
   isObjectTopic,
   makeObjectBoard
 } from './ObjectQuestions'
@@ -1081,6 +1086,21 @@ function AnswerCelebration({
         </div>
 
         <div className="celebration-original">
+          {topic.title === '2D Shapes - Size and Comparison' &&
+            topic.pictures?.[question - 1] && (
+              <img
+                src={topic.pictures[question - 1]}
+                alt="Compare the shapes"
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  maxWidth: '650px',
+                  maxHeight: '28vh',
+                  objectFit: 'contain',
+                  margin: '0 auto 18px'
+                }}
+              />
+            )}
           {topic.shapes ? (
             <ShapePicture
               item={topic.shapes[question - 1]}
@@ -1194,6 +1214,7 @@ export default function App() {
     'Comparatives & Superlatives': 'comparatives',
     'Present Simple': 'presentSimple',
     'Present Continuous': 'presentContinuous',
+    '2D Shapes - Size and Comparison': 'shapeSizeComparison',
     'Direct and Indirect Objects': 'directIndirectObjects',
     'Causative Verbs': 'causativeVerbs',
     'Prepositions of Place': 'prepositionsOfPlace',
@@ -1221,7 +1242,7 @@ function startCalendarGame(game, topic) {
   const [difficulty, setDifficulty] = useState('mixed')
   const [tenseBoard, setTenseBoard] = useState(null)
 
-  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType))
+  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType))
     ? tenseBoard
     : gameTopics[gameType]
 
@@ -1313,7 +1334,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty('mixed')
 
-    if (isObjectTopic(type)) {
+    if (isShapeSizeTopic(type)) {
+      setTenseBoard(makeShapeSizeBoard(type, 'mixed'))
+    } else if (isObjectTopic(type)) {
       setTenseBoard(makeObjectBoard(type, 'mixed'))
     } else if (isCausativeTopic(type)) {
       setTenseBoard(makeCausativeBoard(type, 'mixed'))
@@ -1341,7 +1364,9 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty(level)
     setTenseBoard(
-      isObjectTopic(gameType)
+      isShapeSizeTopic(gameType)
+        ? makeShapeSizeBoard(gameType, level)
+        : isObjectTopic(gameType)
         ? makeObjectBoard(gameType, level)
         : isCausativeTopic(gameType)
         ? makeCausativeBoard(gameType, level)
@@ -2225,6 +2250,25 @@ if (page === 'calendar') {
 </article>
 )}
 
+{selectedTopic === '2D Shapes - Size and Comparison' && (
+  <article className="game-card">
+    <div className="game-icon">🐍🔺</div>
+    <span className="game-category">MATHEMATICS</span>
+    <h3>Snakes &amp; Ladders</h3>
+    <h4>2D Shapes - Size and Comparison</h4>
+    <p>
+      Explore small, medium and large shapes.
+      Compare shapes using same and different.
+    </p>
+    <button
+      className="play-button"
+      onClick={() => startGame('shapeSizeComparison')}
+    >
+      Play now
+    </button>
+  </article>
+)}
+
 {selectedTopic === 'Direct and Indirect Objects' && (
   <article className="game-card">
     <div className="game-icon">🐍📝</div>
@@ -2551,7 +2595,7 @@ if (page === 'calendar') {
             </div>
           </div>
 
-          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType)) && (
+          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType)) && (
   <div
     className="cg-page"
     style={{
@@ -2812,7 +2856,7 @@ if (page === 'calendar') {
               <section
   className="question-panel"
   style={
-    (isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType)) &&
+    (isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType)) &&
     question !== null &&
     !answerPopup &&
     topic.sentences?.[question - 1]
@@ -2852,7 +2896,7 @@ if (page === 'calendar') {
                     </p>
 
                     <div className="challenge-word">
-                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType)) &&
+                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType)) &&
                        topic.sentences?.[question - 1] ? (
                         <>
                           {(topic.pictures?.[question - 1] ||
@@ -2863,7 +2907,7 @@ if (page === 'calendar') {
                               textAlign: 'center',
                               marginBottom: '15px'
                             }}>
-                              {isPrepositionTopic(gameType) ? (
+                              {(isPrepositionTopic(gameType) || isShapeSizeTopic(gameType)) ? (
   <img
     src={topic.pictures?.[question - 1]}
     alt="Position illustration"
@@ -2890,7 +2934,7 @@ if (page === 'calendar') {
                           }}>
                             {topic.sentences[question - 1]
                               .replace(
-  topic.pictures?.[question - 1] && !isPrepositionTopic(gameType)
+  topic.pictures?.[question - 1] && !isPrepositionTopic(gameType) && !isShapeSizeTopic(gameType)
     ? /^\S+ /
     : /^(\S+) (?=What does this picture show\?|Which season does this picture represent\?)/,
   ''

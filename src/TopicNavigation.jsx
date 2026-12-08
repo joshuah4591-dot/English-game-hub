@@ -51,6 +51,7 @@ const categories = [
       'Ordinal Numbers',
       'Division',
       'Basic Shapes',
+      '2D Shapes - Size and Comparison',
       'Quadrilaterals',
       'Triangles'
     ]
