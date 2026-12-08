@@ -1077,7 +1077,29 @@ function AnswerCelebration({
               large
             />
           ) : (
-            prompt
+            <div className="celebration-question-content">
+              {String(prompt ?? '').split('\n').map((line, index) => (
+                <div
+                  key={index}
+                  className="celebration-question-line"
+                >
+                  {index > 0 && line.includes(' / ') ? (
+                    <div className="celebration-options">
+                      {line.split(' / ').map((option, optionIndex) => (
+                        <div
+                          key={optionIndex}
+                          className="celebration-option"
+                        >
+                          {option.trim()}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    line
+                  )}
+                </div>
+              ))}
+            </div>
           )}
         </div>
 
