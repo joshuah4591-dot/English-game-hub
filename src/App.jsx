@@ -1,4 +1,17 @@
 import {
+  getAudioSettings,
+  subscribeAudio,
+  setAudioSettings,
+  resetAudioSettings,
+  startAudioTheme,
+  resumeAmbience,
+  stopAudio,
+  playGameSound,
+  playAnswerSound,
+  playVictorySound
+} from './GameAudio'
+
+import {
   amPmTopics,
   isAmPmTopic,
   makeAmPmBoard
@@ -723,6 +736,7 @@ const gameTopics = {
 const STEP_TIME = 550
 const ROLL_TIME = 1500
 const SPECIAL_TIME = 1100
+const CLIMB_SLIDE_TIME = 2000
 const TRAP_SQUARE = 24
 
 const makeTeams = () => [
@@ -1365,6 +1379,45 @@ export default function App() {
     'Months of the Year': 'months'
   }
   const [page, setPage] = useState('home')
+
+  const [audioSettings, updateAudioSettings] =
+    useState(getAudioSettings)
+
+  useEffect(() => {
+    return subscribeAudio(updateAudioSettings)
+  }, [])
+
+  useEffect(() => {
+    if (page !== 'game') return
+
+    startAudioTheme('snakes')
+
+    const unlockAudio = () => resumeAmbience()
+
+    document.addEventListener(
+      'pointerdown',
+      unlockAudio
+    )
+
+    document.addEventListener(
+      'keydown',
+      unlockAudio
+    )
+
+    return () => {
+      document.removeEventListener(
+        'pointerdown',
+        unlockAudio
+      )
+
+      document.removeEventListener(
+        'keydown',
+        unlockAudio
+      )
+
+      stopAudio()
+    }
+  }, [page])
   const [calendarGame, setCalendarGame] = useState('race')
 const [calendarTopic, setCalendarTopic] = useState('days')
 
@@ -1507,6 +1560,7 @@ function startCalendarGame(game, topic) {
     }
 
     setGameType(type)
+    startAudioTheme('snakes')
     setPage('game')
   }
 
@@ -1596,6 +1650,7 @@ function startCalendarGame(game, topic) {
         from + step * direction
 
       schedule(() => {
+        playGameSound('step', 'snakes')
         updatePlayer(player, square)
 
         if (step === steps) {
@@ -1617,13 +1672,29 @@ function startCalendarGame(game, topic) {
   function moveSpecial(from, to, onComplete) {
     const player = turn
 
+    const isTrap = to === 0
+
+    const duration = isTrap
+      ? SPECIAL_TIME
+      : CLIMB_SLIDE_TIME
+
     setMoving(true)
 
     actionLocked.current = true
 
-    setMovementMode('special')
+    setMovementMode(
+      isTrap ? 'special' : 'climb-slide'
+    )
 
     schedule(() => {
+      if (isTrap) {
+        playGameSound('trap', 'snakes')
+      } else if (to < from) {
+        playGameSound('snake', 'snakes')
+      } else if (to > from) {
+        playGameSound('ladder', 'snakes')
+      }
+
       updatePlayer(player, to)
     }, 60)
 
@@ -1631,7 +1702,7 @@ function startCalendarGame(game, topic) {
       setMoving(false)
       setMovementMode('normal')
       onComplete()
-    }, SPECIAL_TIME + 100)
+    }, duration + 100)
   }
 
   // ========================================
@@ -1640,6 +1711,9 @@ function startCalendarGame(game, topic) {
 
   function rollDice() {
     if (busy) return
+
+    resumeAmbience()
+    playGameSound('dice', 'snakes')
 
     actionLocked.current = true
 
@@ -1733,6 +1807,7 @@ function startCalendarGame(game, topic) {
 
   function nextTurn(feedback, destination) {
     if (destination === 30) {
+      playVictorySound()
       setWinner(turn)
 
       setMessage(
@@ -1776,6 +1851,8 @@ function startCalendarGame(game, topic) {
     const square = question
     const start = turnStart.current
     const special = connectionAt[square]
+
+    playAnswerSound(correct, 'snakes')
 
     setQuestion(null)
     setAnswerPopup(false)
@@ -1859,6 +1936,8 @@ function startCalendarGame(game, topic) {
 
   function activateTrap() {
     if (!trapPopup) return
+
+    playGameSound('trap', 'snakes')
 
     setTrapPopup(false)
     setMoving(true)
@@ -2868,10 +2947,108 @@ if (page === 'calendar') {
             🌴
           </div>
 
+          <details
+            style={{
+              margin: '8px 0',
+              padding: '10px 16px',
+              background: '#ffffff',
+              color: '#1e293b',
+              border: '1px solid #cbd5e1',
+              borderRadius: '12px'
+            }}
+          >
+            <summary
+              style={{
+                cursor: 'pointer',
+                fontWeight: 'bold'
+              }}
+            >
+              {audioSettings.muted
+                ? '🔇 Audio Settings - Muted'
+                : '🔊 Audio Settings'}
+            </summary>
+
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: '18px',
+                paddingTop: '12px'
+              }}
+            >
+              {[
+                ['ambience', 'Background ambience'],
+                ['effects', 'Sound effects'],
+                ['celebration', 'Celebrations']
+              ].map(([key, label]) => (
+                <label
+                  key={key}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '5px',
+                    minWidth: '160px'
+                  }}
+                >
+                  <strong>
+                    {label}: {audioSettings[key]}%
+                  </strong>
+
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={audioSettings[key]}
+                    disabled={audioSettings.muted}
+                    onChange={event =>
+                      setAudioSettings({
+                        [key]: Number(event.target.value)
+                      })
+                    }
+                  />
+                </label>
+              ))}
+
+              <button
+                type="button"
+                onClick={() =>
+                  setAudioSettings({
+                    muted: !audioSettings.muted
+                  })
+                }
+                style={{
+                  padding: '10px 16px',
+                  borderRadius: '8px',
+                  border: '1px solid #cbd5e1',
+                  cursor: 'pointer'
+                }}
+              >
+                {audioSettings.muted
+                  ? '🔊 Unmute'
+                  : '🔇 Mute all'}
+              </button>
+
+              <button
+                type="button"
+                onClick={resetAudioSettings}
+                style={{
+                  padding: '10px 16px',
+                  borderRadius: '8px',
+                  border: '1px solid #cbd5e1',
+                  cursor: 'pointer'
+                }}
+              >
+                Restore defaults
+              </button>
+            </div>
+          </details>
+
           <div className="game-top">
             <button
               className="back-button"
               onClick={() => {
+                stopAudio()
                 resetGame()
                 setPage('home')
               }}
@@ -3051,9 +3228,11 @@ if (page === 'calendar') {
                           top: `${pos.y / 5}%`,
 
                           transition:
-                            movementMode === 'special'
-                              ? `left ${SPECIAL_TIME}ms ease-in-out, top ${SPECIAL_TIME}ms ease-in-out`
-                              : `left ${STEP_TIME}ms ease-in-out, top ${STEP_TIME}ms ease-in-out`
+                            movementMode === 'climb-slide'
+                              ? `left ${CLIMB_SLIDE_TIME}ms ease-in-out, top ${CLIMB_SLIDE_TIME}ms ease-in-out`
+                              : movementMode === 'special'
+                                ? `left ${SPECIAL_TIME}ms ease-in-out, top ${SPECIAL_TIME}ms ease-in-out`
+                                : `left ${STEP_TIME}ms ease-in-out, top ${STEP_TIME}ms ease-in-out`
                         }}
                         title={team.name}
                       >
