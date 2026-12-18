@@ -442,9 +442,7 @@ export function makeClockMemory(
 ) {
   if (!isClockTopic(id)) return []
 
-  const count =
-    difficulty === 'easy' ? 4 :
-    difficulty === 'hard' ? 8 : 6
+  const count = 15
 
   const level =
     difficulty === 'mixed' ? 'medium' : difficulty

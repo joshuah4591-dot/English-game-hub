@@ -459,7 +459,7 @@ export function makePrepositionMemory(
   id,
   difficulty = 'mixed'
 ) {
-  const count = difficulty === 'easy' ? 6 : 8
+  const count = 15
 
   const selected = shuffle(positions).slice(0, count)
   const cards = []

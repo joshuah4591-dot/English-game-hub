@@ -594,11 +594,7 @@ export function makePhonicsMemory(
   id,
   difficulty = 'mixed'
 ) {
-  const count = difficulty === 'easy'
-    ? 6
-    : difficulty === 'hard'
-      ? 16
-      : 10
+  const count = 15
 
   let pool
 

@@ -364,11 +364,7 @@ export function makeAmPmBoard(id, difficulty = 'mixed') {
 export function makeAmPmMemory(id, difficulty = 'mixed') {
   if (!isAmPmTopic(id)) return []
 
-  const count = difficulty === 'easy'
-    ? 4
-    : difficulty === 'hard'
-    ? 8
-    : 6
+  const count = 15
 
   const usedHours = new Set()
 

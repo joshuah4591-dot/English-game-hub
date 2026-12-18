@@ -262,11 +262,7 @@ export function makeWeatherMemory(
       ? weatherWords.filter(word => word[3] === 'easy')
       : weatherWords
 
-  const count = difficulty === 'easy'
-    ? 6
-    : difficulty === 'hard'
-      ? 16
-      : 10
+  const count = 15
 
   const selected = shuffle(pool).slice(0, count)
 

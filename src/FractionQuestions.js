@@ -680,11 +680,7 @@ export function makeFractionMemory(
   id,
   difficulty = 'mixed'
 ) {
-  const count = difficulty === 'easy'
-    ? 4
-    : difficulty === 'hard'
-    ? 8
-    : 6
+  const count = 15
 
   const cards = []
   const used = new Set()

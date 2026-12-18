@@ -1524,3 +1524,119 @@
   }
 
 }
+
+/* LARGE MEMORY MATCH BOARD */
+
+.cg-memory-game .cg-memory-grid.cg-memory-large {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 1250px;
+  margin: 15px auto;
+}
+
+.cg-memory-game .cg-memory-card.cg-memory-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  height: clamp(85px, 11vh, 130px);
+  padding: 6px;
+  border: 3px solid #1e40af;
+  border-radius: 13px;
+  background: #2563eb;
+  color: white;
+  box-shadow: 0 4px 0 #1e3a8a;
+  overflow: hidden;
+  opacity: 1;
+  transform: none;
+}
+
+.cg-memory-game .cg-memory-box:not(:disabled):hover {
+  background: #3b82f6;
+  transform: translateY(-2px);
+}
+
+.cg-memory-hidden {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cg-memory-hidden small {
+  position: absolute;
+  top: 5px;
+  left: 8px;
+  font-size: 12px;
+  color: #dbeafe;
+}
+
+.cg-memory-hidden span {
+  font-size: clamp(28px, 4vw, 52px);
+  font-weight: 900;
+}
+
+.cg-memory-game .cg-memory-box.cg-card-open {
+  background: #ffffff;
+  color: #172033;
+  border-color: #f59e0b;
+  box-shadow: 0 4px 0 #d97706;
+  opacity: 1;
+}
+
+.cg-memory-game .cg-memory-box.cg-card-matched {
+  background: #bbf7d0;
+  color: #166534;
+  border-color: #22c55e;
+  box-shadow: 0 4px 0 #15803d;
+  opacity: 1;
+}
+
+.cg-memory-answer {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+
+.cg-memory-answer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cg-memory-word {
+  font-size: clamp(14px, 2vw, 26px);
+  font-weight: 800;
+}
+
+.cg-memory-long-text {
+  font-size: clamp(11px, 1.3vw, 18px);
+  font-weight: 700;
+}
+
+.cg-memory-picture {
+  font-size: clamp(30px, 4vw, 55px);
+}
+
+@media (max-width: 700px) {
+  .cg-memory-game .cg-memory-grid.cg-memory-large {
+    gap: 5px;
+  }
+
+  .cg-memory-game .cg-memory-card.cg-memory-box {
+    height: 85px;
+    padding: 3px;
+    border-width: 2px;
+    border-radius: 8px;
+  }
+}

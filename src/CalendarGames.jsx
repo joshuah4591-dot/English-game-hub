@@ -2630,13 +2630,9 @@ const places = isPlacesTopic(topicId)
 const adjustablePairs =
   vocabulary || grammar
 
-  const [pairCount, setPairCount] = useState(
-  weather || places
-    ? (topicId === 'seasons' ? 4 : difficulty === 'easy' ? 6 : difficulty === 'hard' ? 16 : 10)
-    : tense
-      ? (difficulty === 'easy' ? 6 : difficulty === 'hard' ? 16 : 10)
-      : adjustablePairs ? 8 : topic.items.length
-)
+  const pairCount = 15
+
+  
 
   const [cards, setCards] = useState([])
   const [opened, setOpened] = useState([])
@@ -2684,17 +2680,50 @@ const adjustablePairs =
           ? makeGrammarMemoryCards(count)
           : makeMemoryCards(topicId)
 
-    if (vocabulary) {
-      const selectedPairs = shuffle(
-        topic.items.map((_, i) => i)
-      ).slice(0, count)
+    const groups = new Map()
 
-      newCards = newCards.filter(
-        card => selectedPairs.includes(card.pair)
-      )
+    for (const card of newCards) {
+      const pair = card.pair ?? card.pairId
+
+      if (pair === undefined || pair === null) continue
+
+      if (!groups.has(pair)) {
+        groups.set(pair, [])
+      }
+
+      groups.get(pair).push(card)
     }
 
-    setCards(shuffle(newCards))
+    const selected = []
+    const usedFaces = new Set()
+
+    for (const group of shuffle([...groups.values()])) {
+      if (group.length !== 2) continue
+
+      const faces = group.map(card =>
+        String(card.text ?? '').trim().toLowerCase()
+      )
+
+      if (faces.some(face =>
+        !face || usedFaces.has(face)
+      )) continue
+
+      const pair = selected.length / 2
+
+      group.forEach((card, index) => {
+        selected.push({
+          ...card,
+          pair,
+          id: `memory-${pair}-${index}`
+        })
+      })
+
+      faces.forEach(face => usedFaces.add(face))
+
+      if (selected.length >= 30) break
+    }
+
+    setCards(shuffle(selected))
     setOpened([])
     setMatched([])
     setMoves(0)
@@ -2772,34 +2801,12 @@ const adjustablePairs =
       timer.current = setTimeout(() => {
         setOpened([])
         locked.current = false
-      }, 1200)
+      }, 2000)
     }
   }
 
   return (
     <div className="cg-memory-game">
-
-      {adjustablePairs && (
-        <div className="cg-action-row">
-
-          {[6, 8, 12, 16].map(count => (
-            <button
-              key={count}
-              className={
-                pairCount === count
-                  ? 'cg-active'
-                  : ''
-              }
-              onClick={() =>
-                setPairCount(count)
-              }
-            >
-              {count} Pairs
-            </button>
-          ))}
-
-        </div>
-      )}
 
       <div className="cg-score-bar">
 
@@ -2818,14 +2825,10 @@ const adjustablePairs =
       </div>
 
       <div
-        className={`cg-memory-grid ${
-          cards.length >= 24
-            ? 'cg-month-memory'
-            : ''
-        }`}
+        className="cg-memory-grid cg-memory-large"
       >
 
-        {cards.map(card => {
+        {cards.map((card, index) => {
           const isMatched =
             matched.includes(card.pair)
 
@@ -2836,7 +2839,7 @@ const adjustablePairs =
           return (
             <button
               key={card.id}
-              className={`cg-memory-card ${
+              className={`cg-memory-card cg-memory-box ${
                 isOpen ? 'cg-card-open' : ''
               } ${
                 isMatched ? 'cg-card-matched' : ''
@@ -2854,37 +2857,33 @@ const adjustablePairs =
               }
             >
 
-              <div className="cg-memory-inner">
-
-                <div className="cg-memory-back">
-                  ?
-                </div>
-
-                <div
-                  className="cg-memory-front"
-                  style={{
-                    fontSize: card.isPicture
-                      ? '55px'
-                      : undefined
-                  }}
-                >
+              {isOpen ? (
+                <div className="cg-memory-answer">
                   {typeof card.text === 'string' &&
- card.text.startsWith('data:image/svg+xml') ? (
-  <img
-    src={card.text}
-    alt="Position illustration"
-    style={{
-      width: '100%',
-      height: '100%',
-      objectFit: 'contain'
-    }}
-  />
-) : card.text}
+                   card.text.startsWith('data:image/') ? (
+                    <img
+                      src={card.text}
+                      alt="Matching illustration"
+                    />
+                  ) : (
+                    <span className={
+                      card.isPicture
+                        ? 'cg-memory-picture'
+                        : String(card.text).length > 35
+                        ? 'cg-memory-long-text'
+                        : 'cg-memory-word'
+                    }>
+                      {card.text}
+                    </span>
+                  )}
                 </div>
-
-              </div>
-
-            </button>
+              ) : (
+                <div className="cg-memory-hidden">
+                  <small>{index + 1}</small>
+                  <span>?</span>
+                </div>
+              )}
+</button>
           )
         })}
 

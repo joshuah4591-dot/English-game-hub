@@ -206,11 +206,7 @@ export function makePlacesMemory(
   id,
   difficulty = 'mixed'
 ) {
-  const count = difficulty === 'easy'
-    ? 6
-    : difficulty === 'hard'
-      ? 16
-      : 10
+  const count = 15
 
   const selected = shuffle(placesBank).slice(0, count)
 

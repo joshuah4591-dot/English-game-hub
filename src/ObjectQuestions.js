@@ -211,7 +211,7 @@ export function makeObjectMemory(
 ) {
   const cards = []
   const used = new Set()
-  const count = difficulty === 'easy' ? 4 : 6
+  const count = 15
 
   for (const s of makeSentences()) {
     const answer = difficulty === 'easy'

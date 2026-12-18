@@ -324,11 +324,7 @@ export function makeShapeSizeMemory(
     sizes.map(size => ({ shape, size }))
   )
 
-  const count = difficulty === 'easy'
-    ? 4
-    : difficulty === 'hard'
-    ? 8
-    : 6
+  const count = 15
 
   const selected = shuffle(combinations).slice(0, count)
   const cards = []
