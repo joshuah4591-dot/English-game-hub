@@ -1,4 +1,16 @@
 import {
+  getAudioSettings,
+  subscribeAudio,
+  setAudioSettings,
+  resetAudioSettings,
+  startAudioTheme,
+  resumeAmbience,
+  stopAudio,
+  playGameSound,
+  playAnswerSound,
+  playVictorySound
+} from './GameAudio'
+import {
   isAmPmTopic,
   makeAmPmMemory,
   makeAmPmTrain
@@ -547,11 +559,18 @@ function RaceGame({
     questions[index % questions.length]
 
   useEffect(() => {
-    return () => clearTimeout(timer.current)
+    return () => {
+      clearTimeout(timer.current)
+      stopAudio()
+    }
   }, [])
 
   function restart() {
     clearTimeout(timer.current)
+
+    stopAudio()
+    startAudioTheme('race')
+    playGameSound('start', 'race')
 
     locked.current = false
 
@@ -588,7 +607,8 @@ function RaceGame({
 
     let destination = positions[turn]
 
-    playSound(correct, muted)
+    resumeAmbience()
+    playAnswerSound(correct, 'race')
 
     if (correct) {
       const boost =
@@ -620,6 +640,8 @@ function RaceGame({
 
     timer.current = setTimeout(() => {
       if (destination >= 100) {
+        stopAudio()
+        playVictorySound()
         setWinner(turn)
         return
       }
@@ -735,6 +757,7 @@ function RaceGame({
 
         <button onClick={() => {
           clearTimeout(timer.current)
+          stopAudio()
           setStarted(false)
         }}>
           👥 Change Teams
@@ -3002,6 +3025,13 @@ export default function CalendarGames({
 
   const [difficulty, setDifficulty] = useState('mixed')
   const [muted, setMuted] = useState(false)
+
+  const [audioSettings, updateAudioSettings] =
+    useState(getAudioSettings)
+
+  useEffect(() => {
+    return subscribeAudio(updateAudioSettings)
+  }, [])
   const [gameVersion, setGameVersion] = useState(0)
 
   const pageRef = useRef(null)
@@ -3071,11 +3101,19 @@ export default function CalendarGames({
         <div className="cg-action-row">
 
           <button
-            onClick={() =>
-              setMuted(previous => !previous)
-            }
+            onClick={() => {
+              if (game === 'race') {
+                setAudioSettings({
+                  muted: !audioSettings.muted
+                })
+              } else {
+                setMuted(previous => !previous)
+              }
+            }}
           >
-            {muted
+            {(game === 'race'
+              ? audioSettings.muted
+              : muted)
               ? '🔇 Sound Off'
               : '🔊 Sound On'}
           </button>
@@ -3087,6 +3125,72 @@ export default function CalendarGames({
         </div>
 
       </div>
+
+      {game === 'race' && (
+        <details style={{
+          margin: '8px 0',
+          padding: '10px 16px',
+          background: '#ffffff',
+          color: '#1e293b',
+          border: '1px solid #cbd5e1',
+          borderRadius: '12px'
+        }}>
+          <summary style={{ cursor: 'pointer' }}>
+            {audioSettings.muted ? '🔇' : '🔊'} Audio Settings
+          </summary>
+
+          <div style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: '20px',
+            marginTop: '12px'
+          }}>
+            {[
+              ['ambience', 'Background ambience'],
+              ['effects', 'Sound effects'],
+              ['celebration', 'Celebrations']
+            ].map(([key, label]) => (
+              <label key={key} style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '5px'
+              }}>
+                <strong>
+                  {label}: {audioSettings[key]}%
+                </strong>
+
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={audioSettings[key]}
+                  disabled={audioSettings.muted}
+                  onChange={event =>
+                    setAudioSettings({
+                      [key]: Number(event.target.value)
+                    })
+                  }
+                />
+              </label>
+            ))}
+
+            <button onClick={() =>
+              setAudioSettings({
+                muted: !audioSettings.muted
+              })
+            }>
+              {audioSettings.muted
+                ? '🔊 Unmute'
+                : '🔇 Mute'}
+            </button>
+
+            <button onClick={resetAudioSettings}>
+              Restore Defaults
+            </button>
+          </div>
+        </details>
+      )}
 
       {/* GAME HEADER */}
 
@@ -3173,7 +3277,9 @@ export default function CalendarGames({
         <GameComponent
           key={`${game}-${topicId}-${gameVersion}-${difficulty}`}
           topicId={topicId}
-          muted={muted}
+          muted={game === 'race'
+            ? audioSettings.muted
+            : muted}
           onBack={goHome}
           difficulty={difficulty}
         />

@@ -42,7 +42,7 @@ const themes = {
   race: {
     ambience: 'stadium',
     correct: 'car-accelerate',
-    boost: 'car-boost',
+    wrong: 'crowd-boo',
     start: 'engine-start'
   },
 
