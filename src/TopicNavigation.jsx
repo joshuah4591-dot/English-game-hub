@@ -59,6 +59,8 @@ const categories = [
       'Multiplication with Fractions',
       'Division with Fractions',
       'Percentages',
+      'Reading Analog Clocks',
+      'AM and PM',
       'Quadrilaterals',
       'Triangles'
     ]

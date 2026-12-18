@@ -1,4 +1,18 @@
 import {
+  amPmTopics,
+  isAmPmTopic,
+  makeAmPmBoard
+} from './AmPmQuestions'
+
+import SetClockGame from './SetClockGame'
+
+import {
+  clockTopics,
+  isClockTopic,
+  makeClockBoard
+} from './ClockQuestions'
+
+import {
   percentageTopics,
   isPercentageTopic,
   makePercentageBoard
@@ -1173,7 +1187,7 @@ function AnswerCelebration({
 
         <div className="celebration-original">
 
-          {Object.values({ ...fractionTopics, ...percentageTopics }).some(
+          {Object.values({ ...fractionTopics, ...percentageTopics, ...clockTopics, ...amPmTopics }).some(
             t => t.title === topic.title
           ) && topic.pictures?.[question - 1] && (
             <img
@@ -1223,7 +1237,7 @@ function AnswerCelebration({
                           key={optionIndex}
                           className="celebration-option"
                         >
-                          {Object.values({ ...fractionTopics, ...percentageTopics }).some(
+                          {Object.values({ ...fractionTopics, ...percentageTopics, ...clockTopics, ...amPmTopics }).some(
                             t => t.title === topic.title
                           )
                             ? <FractionText text={option.trim()} />
@@ -1232,7 +1246,7 @@ function AnswerCelebration({
                       ))}
                     </div>
                   ) : (
-                    Object.values({ ...fractionTopics, ...percentageTopics }).some(
+                    Object.values({ ...fractionTopics, ...percentageTopics, ...clockTopics, ...amPmTopics }).some(
                       t => t.title === topic.title
                     )
                       ? <FractionText text={line} />
@@ -1254,7 +1268,7 @@ function AnswerCelebration({
           </div>
 
           <div className="celebration-answer">
-            {Object.values({ ...fractionTopics, ...percentageTopics }).some(
+            {Object.values({ ...fractionTopics, ...percentageTopics, ...clockTopics, ...amPmTopics }).some(
               t => t.title === topic.title
             )
               ? <FractionText text={topic.answers[question - 1]} />
@@ -1336,6 +1350,8 @@ export default function App() {
     'Multiplication with Fractions': 'multiplyingFractions',
     'Division with Fractions': 'dividingFractions',
     'Percentages': 'percentages',
+    'Reading Analog Clocks': 'readingClocks',
+    'AM and PM': 'amPm',
     '2D Shapes - Size and Comparison': 'shapeSizeComparison',
     'Direct and Indirect Objects': 'directIndirectObjects',
     'Causative Verbs': 'causativeVerbs',
@@ -1364,7 +1380,7 @@ function startCalendarGame(game, topic) {
   const [difficulty, setDifficulty] = useState('mixed')
   const [tenseBoard, setTenseBoard] = useState(null)
 
-  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isPercentageTopic(gameType))
+  const topic = (isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isPercentageTopic(gameType) || isClockTopic(gameType) || isAmPmTopic(gameType))
     ? tenseBoard
     : gameTopics[gameType]
 
@@ -1462,7 +1478,11 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty('mixed')
 
-    if (isPercentageTopic(type)) {
+    if (isAmPmTopic(type)) {
+      setTenseBoard(makeAmPmBoard(type, 'mixed'))
+    } else if (isClockTopic(type)) {
+      setTenseBoard(makeClockBoard(type, 'mixed'))
+    } else if (isPercentageTopic(type)) {
       setTenseBoard(makePercentageBoard(type, 'mixed'))
     } else if (isFractionTopic(type)) {
       setTenseBoard(makeFractionBoard(type, 'mixed'))
@@ -1496,7 +1516,11 @@ function startCalendarGame(game, topic) {
     resetGame()
     setDifficulty(level)
     setTenseBoard(
-      isPercentageTopic(gameType)
+      isAmPmTopic(gameType)
+        ? makeAmPmBoard(gameType, level)
+        : isClockTopic(gameType)
+        ? makeClockBoard(gameType, level)
+        : isPercentageTopic(gameType)
         ? makePercentageBoard(gameType, level)
         : isFractionTopic(gameType)
         ? makeFractionBoard(gameType, level)
@@ -1861,6 +1885,14 @@ function startCalendarGame(game, topic) {
   // ========================================
   // WEBSITE
   // ========================================
+if (page === 'setClock') {
+  return (
+    <SetClockGame
+      onBack={() => setPage('home')}
+    />
+  )
+}
+
 if (page === 'calendar') {
   return (
     <CalendarGames
@@ -2424,6 +2456,64 @@ if (page === 'calendar') {
 </article>
 )}
 
+{selectedTopic === 'Reading Analog Clocks' && (
+  <article className="game-card">
+    <div className="game-icon">🕒</div>
+    <span className="game-category">MATHEMATICS</span>
+    <h3>Set the Clock</h3>
+    <h4>Reading Analog Clocks</h4>
+    <p>
+      Move the hour and minute hands to match
+      the correct time. Play ten interactive
+      questions with four difficulty levels.
+    </p>
+    <button
+      className="play-button"
+      onClick={() => setPage('setClock')}
+    >
+      Play now
+    </button>
+  </article>
+)}
+
+{selectedTopic === 'AM and PM' && (
+  <article className="game-card">
+    <div className="game-icon">🐍🌞</div>
+    <span className="game-category">MATHEMATICS</span>
+    <h3>Snakes &amp; Ladders</h3>
+    <h4>AM and PM</h4>
+    <p>
+      Practise AM and PM, daily routines,
+      reading clocks and calculating times.
+    </p>
+    <button
+      className="play-button"
+      onClick={() => startGame('amPm')}
+    >
+      Play now
+    </button>
+  </article>
+)}
+
+{selectedTopic === 'Reading Analog Clocks' && (
+  <article className="game-card">
+    <div className="game-icon">🐍🕒</div>
+    <span className="game-category">MATHEMATICS</span>
+    <h3>Snakes &amp; Ladders</h3>
+    <h4>Reading Analog Clocks</h4>
+    <p>
+      Read analog clocks, match digital times
+      and practise American English time expressions.
+    </p>
+    <button
+      className="play-button"
+      onClick={() => startGame('readingClocks')}
+    >
+      Play now
+    </button>
+  </article>
+)}
+
 {selectedTopic === 'Percentages' && (
   <article className="game-card">
     <div className="game-icon">🐍💯</div>
@@ -2809,7 +2899,7 @@ if (page === 'calendar') {
             </div>
           </div>
 
-          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isPercentageTopic(gameType)) && (
+          {(isTenseTopic(gameType) || isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isPercentageTopic(gameType) || isClockTopic(gameType) || isAmPmTopic(gameType)) && (
   <div
     className="cg-page"
     style={{
@@ -3091,7 +3181,7 @@ if (page === 'calendar') {
                     </p>
 
                     <div className="challenge-word">
-                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isPercentageTopic(gameType)) &&
+                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isPercentageTopic(gameType) || isClockTopic(gameType) || isAmPmTopic(gameType)) &&
                        topic.sentences?.[question - 1] ? (
                         <>
                           {(topic.pictures?.[question - 1] ||
@@ -3102,7 +3192,7 @@ if (page === 'calendar') {
                               textAlign: 'center',
                               marginBottom: '15px'
                             }}>
-                              {(isPrepositionTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isPercentageTopic(gameType)) ? (
+                              {(isPrepositionTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isPercentageTopic(gameType) || isClockTopic(gameType) || isAmPmTopic(gameType)) ? (
   <img
     src={topic.pictures?.[question - 1]}
     alt="Position illustration"
@@ -3127,13 +3217,13 @@ if (page === 'calendar') {
                             lineHeight: 1.4,
                             marginBottom: '20px'
                           }}>
-                            {(isFractionTopic(gameType) || isPercentageTopic(gameType)) ? (
+                            {(isFractionTopic(gameType) || isPercentageTopic(gameType) || isClockTopic(gameType) || isAmPmTopic(gameType)) ? (
                               <FractionText
                                 text={topic.sentences[question - 1].split('\n')[0]}
                               />
                             ) : topic.sentences[question - 1]
                               .replace(
-  topic.pictures?.[question - 1] && !isPrepositionTopic(gameType) && !isShapeSizeTopic(gameType) && !isFractionTopic(gameType) && !isPercentageTopic(gameType)
+  topic.pictures?.[question - 1] && !isPrepositionTopic(gameType) && !isShapeSizeTopic(gameType) && !isFractionTopic(gameType) && !isPercentageTopic(gameType) && !isClockTopic(gameType) && !isAmPmTopic(gameType)
     ? /^\S+ /
     : /^(\S+) (?=What does this picture show\?|Which season does this picture represent\?)/,
   ''
@@ -3178,7 +3268,7 @@ if (page === 'calendar') {
                                     e.currentTarget.style.background = '#f3e8ff'
                                   }}
                                 >
-                                  {(isFractionTopic(gameType) || isPercentageTopic(gameType))
+                                  {(isFractionTopic(gameType) || isPercentageTopic(gameType) || isClockTopic(gameType) || isAmPmTopic(gameType))
                                     ? <FractionText text={choice} />
                                     : choice}
                                 </button>

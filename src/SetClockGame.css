@@ -1,0 +1,199 @@
+.set-clock-game {
+  min-height: 100vh;
+  padding: 24px;
+  background: #eff6ff;
+  color: #172033;
+  font-family: inherit;
+}
+
+.sc-top {
+  max-width: 1100px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.sc-top h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  margin: 0;
+}
+
+.sc-score {
+  background: #dcfce7;
+  color: #166534;
+  padding: 12px 20px;
+  border-radius: 16px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.sc-levels {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.sc-levels button,
+.sc-back,
+.sc-control-row button {
+  background: white;
+  color: #172033;
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.sc-levels button.sc-active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: white;
+}
+
+.sc-panel,
+.sc-finished {
+  max-width: 760px;
+  margin: auto;
+  padding: 24px;
+  border-radius: 24px;
+  background: white;
+  text-align: center;
+  box-shadow: 0 8px 30px #17203315;
+}
+
+.sc-progress {
+  font-size: 18px;
+  font-weight: bold;
+  color: #64748b;
+}
+
+.sc-instruction {
+  margin: 10px 0 4px;
+  font-size: 20px;
+}
+
+.sc-target {
+  font-size: clamp(30px, 5vw, 48px);
+  color: #172033;
+  margin: 8px 0 16px;
+}
+
+.sc-clock {
+  display: block;
+  width: min(100%, 380px, 43vh);
+  height: auto;
+  margin: 0 auto 20px;
+  touch-action: none;
+  user-select: none;
+}
+
+.sc-hand {
+  cursor: grab;
+  touch-action: none;
+}
+
+.sc-hand:active {
+  cursor: grabbing;
+}
+
+.sc-controls {
+  max-width: 480px;
+  margin: auto;
+  display: grid;
+  gap: 10px;
+}
+
+.sc-control-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 20px;
+}
+
+.sc-control-row > div {
+  display: flex;
+  gap: 8px;
+}
+
+.sc-minute {
+  color: #2563eb;
+}
+
+.sc-minute button {
+  color: #2563eb;
+}
+
+.sc-control-row button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sc-feedback {
+  font-size: 20px;
+  font-weight: bold;
+  min-height: 30px;
+  margin: 18px 0;
+}
+
+.sc-correct {
+  color: #15803d;
+}
+
+.sc-incorrect {
+  color: #475569;
+}
+
+.sc-check {
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 15px 32px;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  width: min(100%, 400px);
+}
+
+.sc-check:hover {
+  background: #1d4ed8;
+}
+
+.sc-trophy {
+  font-size: 100px;
+}
+
+.sc-finished h2 {
+  font-size: 40px;
+}
+
+.sc-finished p {
+  font-size: 22px;
+}
+
+@media (max-width: 600px) {
+  .set-clock-game {
+    padding: 12px;
+  }
+
+  .sc-panel {
+    padding: 16px;
+  }
+
+  .sc-control-row {
+    justify-content: center;
+  }
+
+  .sc-control-row button {
+    padding: 10px 14px;
+  }
+}

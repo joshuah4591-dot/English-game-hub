@@ -1,4 +1,16 @@
 import {
+  amPmTopics,
+  isAmPmTopic,
+  makeAmPmQuestions
+} from './AmPmQuestions'
+
+import {
+  clockTopics,
+  isClockTopic,
+  makeClockQuestions
+} from './ClockQuestions'
+
+import {
   percentageTopics,
   isPercentageTopic,
   makePercentageQuestions
@@ -321,6 +333,14 @@ export function makeQuestions(topicId, difficulty = 'mixed') {
   if (isPhonicsTopic(topicId)) {
     return makePhonicsQuestions(topicId, difficulty)
   }
+  if (isAmPmTopic(topicId)) {
+    return makeAmPmQuestions(topicId, difficulty)
+  }
+
+  if (isClockTopic(topicId)) {
+    return makeClockQuestions(topicId, difficulty)
+  }
+
   if (isPercentageTopic(topicId)) {
     return makePercentageQuestions(topicId, difficulty)
       .map(q => ({ ...q, fraction: true }))
@@ -840,5 +860,7 @@ export const allTopics = {
   ...objectTopics,
   ...shapeSizeTopics,
   ...fractionTopics,
-  ...percentageTopics
+  ...percentageTopics,
+  ...clockTopics,
+  ...amPmTopics
 }
