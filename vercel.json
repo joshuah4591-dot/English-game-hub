@@ -1,0 +1,9 @@
+{
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/games/:topic",
+      "destination": "/games/:topic/index.html"
+    }
+  ]
+}

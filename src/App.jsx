@@ -1354,8 +1354,25 @@ function TrapPopup({ teamName, onContinue }) {
 // MAIN APP
 // ==========================================
 
+import {
+  topicFromPath,
+  updateTopicURL,
+  updateTopicMetadata
+} from './TopicRoutes'
+
+import { topicContent } from './TopicContent'
+
 export default function App() {
-  const [selectedTopic, setSelectedTopic] = useState(null)
+  const [selectedTopic, setTopicState] = useState(topicFromPath)
+
+  function setSelectedTopic(topic) {
+    setTopicState(topic)
+    updateTopicURL(topic)
+  }
+
+  useEffect(() => {
+    updateTopicMetadata(selectedTopic)
+  }, [selectedTopic])
 
   const topicIds = {
     'Fruit': 'fruit',
@@ -1387,6 +1404,31 @@ export default function App() {
     'Months of the Year': 'months'
   }
   const [page, setPage] = useState('home')
+
+  useEffect(() => {
+    function handlePopState() {
+      stopAudio()
+      setPage('home')
+      setTopicState(topicFromPath())
+    }
+
+    window.addEventListener('popstate', handlePopState)
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (page === 'home' && selectedTopic) {
+      const frame = requestAnimationFrame(() => {
+        document.getElementById('topic-results')
+          ?.scrollIntoView({ behavior: 'smooth' })
+      })
+
+      return () => cancelAnimationFrame(frame)
+    }
+  }, [page, selectedTopic])
 
   const [audioSettings, updateAudioSettings] =
     useState(getAudioSettings)
@@ -2195,6 +2237,31 @@ if (page === 'calendar') {
       <h2 style={{ marginTop: '20px' }}>
         {selectedTopic} Games
       </h2>
+
+      {topicContent[selectedTopic] && (
+        <section style={{
+          padding: '20px',
+          marginTop: '15px',
+          marginBottom: '20px',
+          border: '1px solid #ddd6fe',
+          borderRadius: '16px',
+          background: '#faf5ff',
+          color: '#312e81',
+          lineHeight: 1.7
+        }}>
+          <p>{topicContent[selectedTopic][0]}</p>
+
+          <p>
+            <strong>Example: </strong>
+            {topicContent[selectedTopic][1]}
+          </p>
+
+          <p>
+            Choose an interactive game below
+            to practise this topic.
+          </p>
+        </section>
+      )}
     </div>
   )}
 </div>

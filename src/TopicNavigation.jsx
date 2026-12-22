@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { topicArtwork } from './TopicArtwork'
+import { topicPath } from './TopicRoutes'
 
 const categories = [
   {
@@ -142,12 +143,29 @@ export default function TopicNavigation({
                     {topicArtwork[topic].description}
                   </p>
 
-                  <button
+                  <a
                     className="play-button"
-                    onClick={() => onSelect(topic)}
+                    href={topicPath(topic)}
+                    style={{
+                      textDecoration: 'none',
+                      textAlign: 'center',
+                      display: 'block',
+                      boxSizing: 'border-box'
+                    }}
+                    onClick={event => {
+                      if (
+                        event.ctrlKey ||
+                        event.metaKey ||
+                        event.shiftKey ||
+                        event.altKey
+                      ) return
+
+                      event.preventDefault()
+                      onSelect(topic)
+                    }}
                   >
                     Explore Games
-                  </button>
+                  </a>
                 </article>
               ))}
 
