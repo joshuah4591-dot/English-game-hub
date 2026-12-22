@@ -1640,3 +1640,897 @@
     border-radius: 8px;
   }
 }
+
+
+/* ==========================================
+   SCROLLABLE GAME NAVIGATION
+   ========================================== */
+
+.cg-workspace-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.cg-game-select {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #14532d;
+}
+
+.cg-game-select select {
+  padding: 12px 16px;
+  border: 2px solid #bbd7ca;
+  border-radius: 12px;
+  background: white;
+  color: #14532d;
+  font: inherit;
+  font-weight: 700;
+  max-width: 100%;
+}
+
+.cg-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.cg-workspace.cg-sidebar-open {
+  grid-template-columns: 235px minmax(0, 1fr);
+}
+
+.cg-topic-sidebar {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 18px;
+  padding: 14px;
+  min-width: 0;
+  text-align: left;
+  position: sticky;
+  top: 12px;
+}
+
+.cg-topic-sidebar h3 {
+  color: #14532d;
+  font-size: 18px;
+  margin: 4px 0 14px;
+}
+
+.cg-topic-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font: inherit;
+  color: #1e293b;
+  background: #f8fafc;
+  margin-bottom: 12px;
+}
+
+.cg-sidebar-scroll {
+  max-height: min(65vh, 620px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #86b79e #f1f5f9;
+  padding-right: 5px;
+}
+
+.cg-sidebar-group {
+  margin-bottom: 16px;
+}
+
+.cg-sidebar-group h4 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: #64748b;
+  margin: 12px 0 8px;
+}
+
+.cg-topic-sidebar .cg-sidebar-group button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 10px;
+  margin: 4px 0;
+  border-radius: 9px;
+  box-shadow: none;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.cg-topic-sidebar .cg-sidebar-group button:hover {
+  background: #dcfce7;
+}
+
+.cg-topic-sidebar .cg-sidebar-group button.cg-active {
+  background: #15803d;
+  color: white;
+}
+
+.cg-main-play {
+  min-width: 0;
+  width: 100%;
+}
+
+.cg-settings-panel {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 18px;
+  padding: 14px;
+  margin-bottom: 18px;
+  color: #1e293b;
+  text-align: center;
+}
+
+.cg-settings-panel h3 {
+  color: #14532d;
+  margin: 0 0 12px;
+  font-size: 21px;
+}
+
+.cg-difficulty-label {
+  flex-basis: 100%;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.cg-main-play .cg-game-container {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cg-page:fullscreen .cg-topic-sidebar {
+  display: none;
+}
+
+.cg-page:fullscreen .cg-workspace.cg-sidebar-open {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cg-page:fullscreen .cg-sidebar-toggle {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  .cg-workspace.cg-sidebar-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cg-topic-sidebar {
+    position: static;
+  }
+
+  .cg-sidebar-scroll {
+    max-height: 300px;
+  }
+
+  .cg-workspace-controls {
+    justify-content: center;
+  }
+}
+
+
+/* ==========================================
+   ANIMATED GET READY COUNTDOWN
+   ========================================== */
+
+.cg-ready-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 300px;
+  padding: 24px 12px;
+  margin: 18px auto;
+  border-radius: 24px;
+  border: 4px solid #fde047;
+  background: linear-gradient(135deg, #581c87, #2563eb);
+  color: #ffffff;
+  text-align: center;
+  box-shadow: 0 8px 24px #00000026;
+}
+
+.cg-ready-banner::before {
+  content: '';
+  position: absolute;
+  inset: -100%;
+  z-index: -1;
+  background: repeating-conic-gradient(
+    from 0deg,
+    #ffffff10 0deg 12deg,
+    transparent 12deg 24deg
+  );
+  animation: cg-ready-spin 25s linear infinite;
+}
+
+.cg-ready-race {
+  background: linear-gradient(135deg, #111827, #2563eb);
+}
+
+.cg-ready-balloons {
+  background: linear-gradient(135deg, #be185d, #7c3aed);
+}
+
+.cg-ready-treasure {
+  background: linear-gradient(135deg, #78350f, #0f766e);
+}
+
+.cg-ready-moles {
+  background: linear-gradient(135deg, #14532d, #65a30d);
+}
+
+.cg-ready-decoration {
+  font-size: clamp(28px, 4vw, 48px);
+  letter-spacing: 12px;
+  animation: cg-ready-float 1s ease-in-out infinite alternate;
+}
+
+.cg-ready-title {
+  font-size: clamp(12px, 2vw, 20px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin: 12px 0;
+}
+
+.cg-ready-message {
+  color: #fde047;
+  font-size: clamp(28px, 5vw, 58px);
+  font-weight: 1000;
+  line-height: 1.2;
+  text-shadow: 3px 4px 0 #00000055;
+  animation: cg-ready-pop 0.35s ease-out;
+}
+
+.cg-ready-number {
+  font-size: clamp(85px, 12vw, 150px);
+  line-height: 1.1;
+  font-weight: 1000;
+  color: #ffffff;
+  text-shadow: 5px 6px 0 #00000055;
+  animation: cg-ready-pop 0.4s ease-out;
+}
+
+.cg-ready-lights {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 12px 0;
+}
+
+.cg-ready-lights span {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff35;
+  border: 2px solid #ffffff55;
+}
+
+.cg-ready-lights .cg-ready-light-on {
+  background: #fde047;
+  box-shadow: 0 0 18px #fde047;
+}
+
+.cg-ready-footer {
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+@keyframes cg-ready-pop {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.3;
+  }
+  65% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes cg-ready-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-6px); }
+}
+
+@keyframes cg-ready-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cg-ready-banner::before,
+  .cg-ready-decoration,
+  .cg-ready-message,
+  .cg-ready-number {
+    animation: none;
+  }
+}
+
+
+/* ==========================================
+   FULL-SCREEN COUNTDOWN OVERLAY
+   ========================================== */
+
+.cg-ready-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  background: rgba(8, 15, 30, 0.88);
+  backdrop-filter: blur(5px);
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+
+.cg-ready-overlay .cg-ready-banner {
+  width: min(900px, 100%);
+  max-height: 94vh;
+  min-height: 0;
+  margin: 0;
+  padding: clamp(12px, 3vh, 36px);
+  border-width: 5px;
+  border-radius: 32px;
+  box-shadow:
+    0 0 45px #fde04740,
+    0 20px 80px #00000080;
+}
+
+.cg-ready-overlay .cg-ready-decoration {
+  font-size: clamp(28px, 6vh, 65px);
+}
+
+.cg-ready-overlay .cg-ready-title {
+  font-size: clamp(12px, 2.5vh, 25px);
+}
+
+.cg-ready-overlay .cg-ready-message {
+  font-size: clamp(30px, 7vh, 80px);
+}
+
+.cg-ready-overlay .cg-ready-number {
+  font-size: clamp(85px, 25vh, 260px);
+}
+
+.cg-ready-overlay .cg-ready-lights span {
+  width: clamp(16px, 3vh, 32px);
+  height: clamp(16px, 3vh, 32px);
+}
+
+.cg-ready-overlay .cg-ready-footer {
+  font-size: clamp(14px, 2.5vh, 22px);
+}
+
+body:has(.cg-ready-overlay) {
+  overflow: hidden;
+}
+
+@media (max-height: 500px) {
+  .cg-ready-overlay .cg-ready-decoration {
+    font-size: 24px;
+  }
+
+  .cg-ready-overlay .cg-ready-title,
+  .cg-ready-overlay .cg-ready-footer {
+    margin: 4px 0;
+  }
+
+  .cg-ready-overlay .cg-ready-number {
+    font-size: 22vh;
+  }
+
+  .cg-ready-overlay .cg-ready-lights {
+    margin: 4px 0;
+  }
+}
+
+
+/* ==========================================
+   WIDE CLASSROOM WORKSPACE
+   ========================================== */
+
+@media (min-width: 1000px) {
+
+  body:has(.cg-page) #root {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .cg-page:not(:fullscreen) {
+    width: 95vw;
+    max-width: none;
+    margin-left: calc(50% - 47.5vw);
+    margin-right: calc(50% - 47.5vw);
+    padding: 16px;
+  }
+
+  .cg-page:fullscreen {
+    width: 100%;
+    max-width: none;
+    padding: 16px;
+  }
+
+  .cg-page .cg-workspace {
+    width: 100%;
+    max-width: none;
+    gap: 16px;
+  }
+
+  .cg-page .cg-workspace.cg-sidebar-open {
+    grid-template-columns:
+      clamp(210px, 16vw, 270px)
+      minmax(0, 1fr);
+  }
+
+  .cg-page:fullscreen .cg-workspace.cg-sidebar-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cg-page .cg-main-play {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .cg-page .cg-game-container {
+    width: 100%;
+    max-width: none;
+    padding: 16px;
+    margin: 10px auto;
+  }
+
+  /* Compact game headings */
+
+  .cg-page .cg-header {
+    padding: 8px 10px;
+  }
+
+  .cg-page .cg-header h1 {
+    font-size: clamp(28px, 3vw, 44px);
+    margin: 5px 0;
+  }
+
+  .cg-page .cg-header h2 {
+    font-size: 21px;
+    margin: 4px 0;
+  }
+
+  .cg-page .cg-workspace-controls {
+    margin: 8px 0;
+  }
+
+  /* Compact teacher settings */
+
+  .cg-page .cg-settings-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  .cg-page .cg-settings-panel h3 {
+    font-size: 17px;
+    margin: 4px 0;
+  }
+
+  .cg-page .cg-settings-panel button {
+    padding: 8px 14px;
+    font-size: 15px;
+  }
+
+  .cg-page .cg-settings-panel p {
+    margin: 5px 0;
+  }
+
+  /* Wider, shorter racing tracks */
+
+  .cg-page .cg-race-track {
+    width: 100%;
+    padding: 12px;
+    margin: 0 auto;
+  }
+
+  .cg-page .cg-race-lane {
+    padding: 6px 12px;
+    margin: 6px 0;
+  }
+
+  .cg-page .cg-road {
+    height: 60px;
+    overflow: hidden;
+  }
+
+  .cg-page .cg-road::before {
+    left: 0;
+    right: 0;
+    width: auto;
+  }
+
+  .cg-page .cg-team-label {
+    margin: 3px 0;
+  }
+
+  /* Compact feedback */
+
+  .cg-page .cg-feedback {
+    min-height: 0;
+    padding: 10px;
+    margin: 10px 0;
+    font-size: 20px;
+  }
+
+  /* Landscape question cards */
+
+  .cg-page .cg-question-card {
+    padding: 14px;
+    margin: 8px 0;
+  }
+
+  .cg-page .cg-question-card h2,
+  .cg-page .cg-big-question {
+    margin: 8px 0 16px;
+    font-size: clamp(24px, 2.5vw, 36px);
+  }
+
+  .cg-page .cg-answer-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .cg-page .cg-answer-grid button {
+    min-width: 0;
+    min-height: 65px;
+    padding: 12px 10px;
+    font-size: clamp(18px, 1.7vw, 26px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .cg-page .cg-action-row {
+    margin: 10px auto;
+    gap: 10px;
+  }
+
+  /* Allow other games to use the wider workspace */
+
+  .cg-page .cg-memory-grid.cg-memory-large {
+    width: 100%;
+    max-width: none;
+  }
+
+  .cg-page .cg-sky,
+  .cg-page .cg-mole-field,
+  .cg-page .cg-island {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* Keep answers readable on smaller classroom screens */
+
+@media (min-width: 1000px) and (max-width: 1250px) {
+  .cg-page .cg-answer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* ==========================================
+   AUTO-FIT CLASSROOM MODE
+   ========================================== */
+
+.cg-page.cg-classroom-mode:fullscreen {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 12px 16px;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* Hide setup controls while presenting. */
+
+.cg-classroom-mode .cg-settings-panel,
+.cg-classroom-mode .cg-topic-sidebar,
+.cg-classroom-mode .cg-workspace-controls,
+.cg-classroom-mode .cg-header,
+.cg-classroom-mode > details {
+  display: none !important;
+}
+
+/* Keep only the fullscreen exit control in the toolbar. */
+
+.cg-classroom-mode .cg-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0;
+  margin: 0 0 8px;
+  min-height: 36px;
+}
+
+.cg-classroom-mode .cg-toolbar button:not(.cg-classroom-toggle) {
+  display: none;
+}
+
+.cg-classroom-mode .cg-toolbar .cg-action-row {
+  margin: 0;
+  padding: 0;
+}
+
+.cg-classroom-mode .cg-classroom-toggle {
+  background: #14532d;
+  color: white;
+  font-size: 14px;
+  padding: 8px 16px;
+  border-radius: 8px;
+}
+
+/* Full-width game workspace. */
+
+.cg-classroom-mode .cg-workspace,
+.cg-classroom-mode .cg-workspace.cg-sidebar-open {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cg-classroom-mode .cg-main-play {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.cg-classroom-mode .cg-game-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 10px;
+}
+
+.cg-classroom-mode .cg-question-card {
+  margin: 6px 0;
+  padding: 12px;
+}
+
+.cg-classroom-mode .cg-feedback {
+  margin: 6px 0;
+  padding: 8px;
+  min-height: 0;
+}
+
+.cg-classroom-mode .cg-question-picture {
+  margin-top: 5px;
+  margin-bottom: 8px;
+}
+
+.cg-classroom-mode .cg-action-row {
+  margin: 6px auto;
+}
+
+/* Keep answer buttons horizontal on landscape screens. */
+
+@media (min-width: 1000px) {
+  .cg-classroom-mode .cg-answer-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+
+/* ==========================================
+   SCREEN-FILLING RACING CLASSROOM MODE
+   ========================================== */
+
+.cg-classroom-mode .cg-classroom-race-layout {
+  --race-road-height: clamp(85px, 12vh, 140px);
+  --race-car-size: clamp(58px, 9vh, 100px);
+  --race-label-size: clamp(19px, 2.7vh, 30px);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 16px;
+  width: 100%;
+}
+
+/* Adjust road sizes for three and four teams. */
+
+.cg-classroom-mode .cg-classroom-race-layout[data-teams="3"] {
+  --race-road-height: clamp(65px, 8.5vh, 100px);
+  --race-car-size: clamp(44px, 6vh, 75px);
+  --race-label-size: clamp(17px, 2.3vh, 25px);
+}
+
+.cg-classroom-mode .cg-classroom-race-layout[data-teams="4"] {
+  --race-road-height: clamp(52px, 6.5vh, 82px);
+  --race-car-size: clamp(35px, 4.8vh, 60px);
+  --race-label-size: clamp(16px, 2vh, 23px);
+}
+
+/* Racing track */
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-race-track {
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  margin: 0;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-race-lane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 12px;
+  padding: 6px 10px;
+  margin: 5px 0;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-team-label {
+  grid-column: 1;
+  grid-row: 1;
+  text-align: left;
+  font-size: var(--race-label-size);
+  font-weight: 900;
+  color: #173c21;
+  margin: 0;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-race-lane > strong {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: var(--race-label-size);
+  color: #173c21;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-road {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  box-sizing: border-box;
+  height: var(--race-road-height);
+  width: 100%;
+  overflow: hidden;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-road::before {
+  left: 0;
+  right: 0;
+  width: auto;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-car {
+  width: var(--race-car-size);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-car > span {
+  font-size: var(--race-car-size);
+  line-height: 1;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-car b {
+  top: 0;
+  left: 30%;
+  width: clamp(18px, 2.5vh, 28px);
+  height: clamp(18px, 2.5vh, 28px);
+  line-height: clamp(18px, 2.5vh, 28px);
+  font-size: clamp(12px, 1.7vh, 18px);
+}
+
+/* Team message and timer */
+
+.cg-classroom-mode .cg-classroom-race-layout > .cg-feedback {
+  box-sizing: border-box;
+  width: 100%;
+  font-size: clamp(20px, 3vh, 34px);
+  font-weight: 900;
+  padding: 12px;
+  margin: 0;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout > .cg-classroom-timer {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout:not(:has(.cg-classroom-timer)) > .cg-feedback {
+  grid-column: 1 / -1;
+}
+
+/* Large question and answers */
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-question-card {
+  grid-column: 1 / -1;
+  padding: clamp(14px, 2vh, 26px);
+  margin: 0;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-question-card h2 {
+  font-size: clamp(30px, 5vh, 56px);
+  font-weight: 900;
+  line-height: 1.2;
+  margin: 8px 0 18px;
+  overflow-wrap: anywhere;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-answer-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-answer-grid button {
+  font-size: clamp(24px, 4vh, 44px);
+  min-height: clamp(65px, 10vh, 110px);
+  padding: 12px 18px;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-question-picture {
+  max-height: 20vh;
+  margin: 6px auto 12px;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout .cg-question-picture img,
+.cg-classroom-mode .cg-classroom-race-layout .cg-question-picture svg {
+  max-height: 20vh;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* Game controls */
+
+.cg-classroom-mode .cg-classroom-race-layout > .cg-action-row {
+  grid-column: 1 / -1;
+  margin: 0;
+  justify-content: center;
+}
+
+.cg-classroom-mode .cg-classroom-race-layout > .cg-action-row button {
+  font-size: clamp(15px, 2vh, 22px);
+  padding: 10px 20px;
+}
+
+/* Keep feedback and other game elements full width. */
+
+.cg-classroom-mode .cg-classroom-race-layout > :not(.cg-feedback):not(.cg-classroom-timer) {
+  grid-column: 1 / -1;
+}

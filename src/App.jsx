@@ -1495,6 +1495,115 @@ function startCalendarGame(game, topic) {
   const [question, setQuestion] = useState(null)
 
   const [timedGame, setTimedGame] = useState(false)
+  const [snakeClassroomMode, setSnakeClassroomMode] = useState(false)
+  const [snakeReady, setSnakeReady] = useState(null)
+  const snakePageRef = useRef(null)
+
+  const snakeReadyCount =
+    page === 'game' && timedGame && question !== null
+      ? snakeReady?.question === question
+        ? snakeReady.count
+        : 5
+      : 0
+
+  async function toggleSnakeClassroom() {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen()
+      } else {
+        await snakePageRef.current?.requestFullscreen()
+      }
+    } catch {
+      window.alert('Fullscreen is unavailable in this browser.')
+    }
+  }
+
+  useEffect(() => {
+    function updateMode() {
+      setSnakeClassroomMode(
+        !!snakePageRef.current &&
+        document.fullscreenElement === snakePageRef.current
+      )
+    }
+
+    document.addEventListener('fullscreenchange', updateMode)
+
+    return () => {
+      document.removeEventListener('fullscreenchange', updateMode)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (page !== 'game' || !timedGame || question === null) {
+      setSnakeReady(null)
+      return
+    }
+
+    const deadline = Date.now() + 5000
+
+    setSnakeReady({ question, count: 5 })
+
+    const interval = setInterval(() => {
+      const count = Math.max(
+        0,
+        Math.ceil((deadline - Date.now()) / 1000)
+      )
+
+      setSnakeReady({ question, count })
+
+      if (count === 0) clearInterval(interval)
+    }, 100)
+
+    return () => clearInterval(interval)
+  }, [page, timedGame, question])
+
+  useEffect(() => {
+    if (!snakeClassroomMode) return
+
+    const gamePage = snakePageRef.current
+    const layout = gamePage?.querySelector('.game-layout')
+
+    if (!layout) return
+
+    let frame = 0
+
+    function fitBoard() {
+      cancelAnimationFrame(frame)
+
+      frame = requestAnimationFrame(() => {
+        layout.style.zoom = '1'
+
+        const availableHeight = gamePage.clientHeight - 76
+        const availableWidth = gamePage.clientWidth - 32
+
+        const scale = Math.min(
+          1,
+          availableHeight / Math.max(1, layout.scrollHeight),
+          availableWidth / Math.max(1, layout.scrollWidth)
+        )
+
+        layout.style.zoom = String(Math.max(0.01, scale))
+      })
+    }
+
+    const observer = new MutationObserver(fitBoard)
+
+    observer.observe(layout, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    })
+
+    window.addEventListener('resize', fitBoard)
+    fitBoard()
+
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('resize', fitBoard)
+      layout.style.zoom = ''
+    }
+  }, [snakeClassroomMode])
   const [secondsLeft, setSecondsLeft] = useState(20)
   const [answerFeedback, setAnswerFeedback] = useState(null)
 
@@ -1503,7 +1612,7 @@ function startCalendarGame(game, topic) {
   const finishTurnRef = useRef(null)
 
   useClassroomPopupFit(
-    question !== null,
+    question !== null && snakeReadyCount === 0,
     '.classroom-question-popup',
     question
   )
@@ -1522,6 +1631,7 @@ function startCalendarGame(game, topic) {
       page !== 'game' ||
       !timedGame ||
       question === null ||
+      snakeReadyCount > 0 ||
       answerPopup ||
       answerFeedback
     ) return
@@ -1549,7 +1659,7 @@ function startCalendarGame(game, topic) {
         deadline - Date.now()
       )
     }
-  }, [page, timedGame, question, answerPopup, answerFeedback])
+  }, [page, timedGame, question, answerPopup, answerFeedback, snakeReadyCount])
 
   const [trapPopup, setTrapPopup] =
     useState(false)
@@ -3095,7 +3205,66 @@ if (page === 'calendar') {
         // GAME PAGE
         // ====================================
 
-        <main className="game-page">
+        <main
+          ref={snakePageRef}
+          className={
+            snakeClassroomMode
+              ? 'game-page snake-classroom-mode'
+              : 'game-page'
+          }
+        >
+          <div className="snake-classroom-toolbar">
+            <button
+              className="snake-classroom-button"
+              onClick={toggleSnakeClassroom}
+            >
+              {snakeClassroomMode
+                ? 'Exit Full Screen'
+                : 'Classroom Mode'}
+            </button>
+          </div>
+
+          {snakeReadyCount > 0 && (
+            <div
+              className="snake-ready-overlay"
+              role="status"
+              aria-live="polite"
+            >
+              <div className="snake-ready-card">
+                <div className="snake-ready-heading">
+                  {snakeReadyCount >= 4
+                    ? 'GET READY!'
+                    : snakeReadyCount >= 2
+                    ? 'GET SET!'
+                    : 'THINK FAST!'}
+                </div>
+
+                <div
+                  key={snakeReadyCount}
+                  className="snake-ready-number"
+                >
+                  {snakeReadyCount}
+                </div>
+
+                <div className="snake-ready-lights">
+                  {[5, 4, 3, 2, 1].map(number => (
+                    <span
+                      key={number}
+                      className={
+                        number >= snakeReadyCount
+                          ? 'active'
+                          : ''
+                      }
+                    />
+                  ))}
+                </div>
+
+                <div className="snake-ready-message">
+                  Your challenge is coming!
+                </div>
+              </div>
+            </div>
+          )}
           <div className="jungle-leaf leaf-left">
             🌿
           </div>
@@ -3233,6 +3402,9 @@ if (page === 'calendar') {
             <button
               className="back-button"
               onClick={() => {
+                if (document.fullscreenElement) {
+                  document.exitFullscreen().catch(() => {})
+                }
                 stopAudio()
                 resetGame()
                 setPage('home')
@@ -3522,8 +3694,10 @@ if (page === 'calendar') {
               {/* QUESTION PANEL */}
 
               <section
+  inert={snakeReadyCount > 0 ? true : undefined}
+  style={snakeReadyCount > 0 ? { visibility: 'hidden' } : undefined}
   className={`question-panel ${
-    question !== null && !answerPopup
+    question !== null && !answerPopup && snakeReadyCount === 0
       ? 'classroom-question-popup'
       : ''
   }`}

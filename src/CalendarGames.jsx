@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import {
   isLengthTopic,
   makeLengthMemory,
@@ -368,6 +369,316 @@ function GameCelebration({
 // STANDARD QUESTION CARD
 // ==========================================
 
+const TIMEOUT_ANSWER = Symbol('timeout')
+
+function useQuestionCountdown(enabled, active, question, onTimeout) {
+  const [clock, setClock] = useState(null)
+  const callback = useRef(onTimeout)
+
+  useEffect(() => {
+    callback.current = onTimeout
+  }, [onTimeout])
+
+  useEffect(() => {
+    if (!enabled || !active || !question) {
+      setClock(null)
+      return
+    }
+
+    const start = Date.now()
+
+    setClock({
+      question,
+      ready: 5,
+      seconds: 20
+    })
+
+    const interval = setInterval(() => {
+      const elapsed = Date.now() - start
+
+      const ready = Math.max(
+        0,
+        Math.ceil((5000 - elapsed) / 1000)
+      )
+
+      const seconds = Math.max(
+        0,
+        Math.min(20, Math.ceil((25000 - elapsed) / 1000))
+      )
+
+      setClock(previous => {
+        if (
+          previous?.question === question &&
+          previous.ready === ready &&
+          previous.seconds === seconds
+        ) return previous
+
+        return { question, ready, seconds }
+      })
+
+      if (elapsed >= 25000) {
+        clearInterval(interval)
+        callback.current(TIMEOUT_ANSWER)
+      }
+    }, 50)
+
+    return () => clearInterval(interval)
+  }, [enabled, active, question])
+
+  const current = clock?.question === question
+
+  return {
+    ready: enabled && active && question
+      ? current ? clock.ready : 5
+      : 0,
+    seconds: enabled && active && current
+      ? clock.seconds
+      : 20
+  }
+}
+
+function ReadyBanner({ count, theme, muted }) {
+  const previous = useRef(null)
+
+  const themes = {
+    race: {
+      icon: '🏎️',
+      decorations: '🏁 🚦 🏁',
+      title: 'START YOUR ENGINES!'
+    },
+    balloons: {
+      icon: '🎈',
+      decorations: '🎈 🎊 🎈',
+      title: 'READY TO POP?'
+    },
+    treasure: {
+      icon: '🏴‍☠️',
+      decorations: '🪙 💎 🪙',
+      title: 'ADVENTURE AWAITS!'
+    },
+    moles: {
+      icon: '🔨',
+      decorations: '🌼 ⭐ 🌼',
+      title: 'GET YOUR HAMMER READY!'
+    }
+  }
+
+  const style = themes[theme] || themes.race
+
+  useEffect(() => {
+    if (count === previous.current) return
+
+    const oldCount = previous.current
+    previous.current = count
+
+    if (muted || (count === 0 && oldCount === null)) return
+
+    if (count === 0 && oldCount !== 1) return
+
+    let audio
+
+    try {
+      const AudioClass =
+        window.AudioContext || window.webkitAudioContext
+
+      if (!AudioClass) return
+
+      audio = new AudioClass()
+
+      const oscillator = audio.createOscillator()
+      const gain = audio.createGain()
+
+      oscillator.type = 'sine'
+      oscillator.frequency.value =
+        count === 0 ? 1050 : 350 + (5 - count) * 100
+
+      gain.gain.setValueAtTime(
+        0.07,
+        audio.currentTime
+      )
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audio.currentTime + 0.18
+      )
+
+      oscillator.connect(gain)
+      gain.connect(audio.destination)
+
+      oscillator.onended = () => {
+        audio.close().catch(() => {})
+      }
+
+      oscillator.start()
+      oscillator.stop(audio.currentTime + 0.2)
+
+      audio.resume().catch(() => {})
+    } catch {
+      if (audio) audio.close().catch(() => {})
+    }
+
+    return () => {
+      if (audio && audio.state !== 'closed') {
+        audio.close().catch(() => {})
+      }
+    }
+  }, [count, muted])
+
+  if (!count) return null
+
+  return createPortal(
+    <div className="cg-ready-overlay">
+    <div
+      className={`cg-ready-banner cg-ready-${theme}`}
+      role="status"
+    >
+      <div className="cg-ready-decoration">
+        {style.decorations}
+      </div>
+
+      <div className="cg-ready-title">
+        {style.title}
+      </div>
+
+      <div
+        key={`message-${count}`}
+        className="cg-ready-message"
+      >
+        {count >= 4
+          ? 'GET READY!'
+          : count >= 2
+          ? 'GET SET!'
+          : 'THINK FAST!'}
+      </div>
+
+      <div
+        key={`number-${count}`}
+        className="cg-ready-number"
+      >
+        {count}
+      </div>
+
+      <div className="cg-ready-lights">
+        {[5, 4, 3, 2, 1].map(number => (
+          <span
+            key={number}
+            className={
+              number >= count
+                ? 'cg-ready-light-on'
+                : ''
+            }
+          />
+        ))}
+      </div>
+
+      <div className="cg-ready-footer">
+        {style.icon} Your question is coming!
+      </div>
+    </div>
+    </div>,
+    document.fullscreenElement || document.body
+  )
+}
+
+function QuestionCountdown({ enabled, seconds }) {
+  if (!enabled) return null
+
+  const color = seconds <= 5
+    ? '#dc2626'
+    : seconds <= 10
+    ? '#d97706'
+    : '#16a34a'
+
+  return (
+    <div className="cg-classroom-timer" style={{
+      background: '#ffffff',
+      color: '#1e293b',
+      border: '2px solid ' + color,
+      borderRadius: '14px',
+      padding: '12px 18px',
+      margin: '12px auto',
+      maxWidth: '700px',
+      textAlign: 'center'
+    }}>
+      <strong style={{
+        fontSize: '30px',
+        color,
+        fontVariantNumeric: 'tabular-nums'
+      }}>
+        Time: 00:{String(seconds).padStart(2, '0')}
+      </strong>
+
+      <div style={{
+        background: '#e2e8f0',
+        height: '14px',
+        borderRadius: '10px',
+        overflow: 'hidden',
+        marginTop: '8px'
+      }}>
+        <div style={{
+          height: '100%',
+          width: `${seconds / 20 * 100}%`,
+          background: color,
+          transition: 'width 0.2s linear'
+        }} />
+      </div>
+    </div>
+  )
+}
+
+function AnswerBanner({ feedback, selected, question }) {
+  if (selected === null || !question) {
+    return (
+      <div className="cg-feedback">
+        {feedback}
+      </div>
+    )
+  }
+
+  const expired = selected === TIMEOUT_ANSWER
+  const correct = !expired && selected === question.answer
+
+  return (
+    <div role="status" style={{
+      background: correct ? '#dcfce7' : '#fee2e2',
+      color: correct ? '#166534' : '#991b1b',
+      border: `3px solid ${correct ? '#22c55e' : '#ef4444'}`,
+      borderRadius: '18px',
+      padding: '16px',
+      margin: '14px auto',
+      textAlign: 'center',
+      maxWidth: '900px'
+    }}>
+      <strong style={{
+        display: 'block',
+        fontSize: 'clamp(26px, 4vw, 42px)',
+        fontWeight: 900
+      }}>
+        {expired
+          ? "TIME'S UP!"
+          : correct
+          ? 'CORRECT!'
+          : 'INCORRECT!'}
+      </strong>
+
+      <div style={{
+        fontSize: 'clamp(16px, 2vw, 22px)',
+        fontWeight: 700,
+        marginTop: '6px'
+      }}>
+        {expired ? (
+          <>
+            The correct answer is{' '}
+            {question.fraction
+              ? <FractionText text={question.answer} />
+              : question.answer}
+          </>
+        ) : feedback}
+      </div>
+    </div>
+  )
+}
+
 function QuestionCard({
   question,
   onAnswer,
@@ -428,7 +739,8 @@ function useQuestionRound(
   topicId,
   muted,
   roundLength = 10,
-  difficulty = 'mixed'
+  difficulty = 'mixed',
+  timed = false
 ) {
   const [questions, setQuestions] = useState(
     () => makeQuestions(topicId, difficulty)
@@ -458,6 +770,13 @@ function useQuestionRound(
     return () => clearTimeout(timer.current)
   }, [])
 
+  const { seconds, ready } = useQuestionCountdown(
+    timed,
+    selected === null && !finished,
+    question,
+    answer
+  )
+
   function restart() {
     clearTimeout(timer.current)
 
@@ -473,6 +792,8 @@ function useQuestionRound(
   }
 
   function answer(choice) {
+    if (ready > 0) return
+
     if (
       locked.current ||
       finished ||
@@ -524,6 +845,8 @@ function useQuestionRound(
     selected,
     finished,
     feedback,
+    seconds,
+    ready,
     restart,
     answer
   }
@@ -537,14 +860,17 @@ function RaceGame({
   topicId,
   muted,
   onBack,
-  difficulty = 'mixed'
+  difficulty = 'mixed',
+  timed = false,
+  teamCount = 2,
+  setTeamCount
 }) {
   const [questions, setQuestions] = useState(
     () => makeQuestions(topicId, difficulty)
   )
 
   const [index, setIndex] = useState(0)
-  const [teamCount, setTeamCount] = useState(2)
+  // Team count is managed by the shared game settings.
 
   const [positions, setPositions] = useState(
     [0, 0]
@@ -586,6 +912,13 @@ function RaceGame({
     }
   }, [])
 
+  const { seconds, ready } = useQuestionCountdown(
+    timed,
+    started && selected === null && winner === null,
+    question,
+    answer
+  )
+
   function restart() {
     clearTimeout(timer.current)
 
@@ -613,6 +946,8 @@ function RaceGame({
   }
 
   function answer(choice) {
+    if (ready > 0) return
+
     if (
       locked.current ||
       winner !== null ||
@@ -717,7 +1052,10 @@ function RaceGame({
   }
 
   return (
-    <div className="cg-race-game">
+    <div
+      className="cg-race-game cg-classroom-race-layout"
+      data-teams={positions.length}
+    >
 
       <div className="cg-race-track">
 
@@ -760,9 +1098,24 @@ function RaceGame({
 
       </div>
 
-      <div className="cg-feedback">
-        {feedback}
-      </div>
+      <AnswerBanner
+        feedback={feedback}
+        selected={selected}
+        question={question}
+      />
+
+      <ReadyBanner
+        count={ready}
+        theme="race"
+        muted={muted}
+      />
+
+      {ready === 0 && (
+        <>
+      <QuestionCountdown
+        enabled={timed && winner === null}
+        seconds={seconds}
+      />
 
       <QuestionCard
         question={question}
@@ -770,6 +1123,8 @@ function RaceGame({
         selected={selected}
         locked={selected !== null || winner !== null}
       />
+        </>
+      )}
 
       <div className="cg-action-row">
         <button onClick={restart}>
@@ -2210,13 +2565,15 @@ function BalloonGame({
   topicId,
   muted,
   onBack,
-  difficulty = 'mixed'
+  difficulty = 'mixed',
+  timed = false
 }) {
   const game = useQuestionRound(
     topicId,
     muted,
     10,
-    difficulty
+    difficulty,
+    timed
   )
 
   const colors = [
@@ -2242,6 +2599,19 @@ function BalloonGame({
         </strong>
 
       </div>
+
+      <ReadyBanner
+        count={game.ready}
+        theme="balloons"
+        muted={muted}
+      />
+
+      {game.ready === 0 && (
+        <>
+      <QuestionCountdown
+        enabled={timed && !game.finished}
+        seconds={game.seconds}
+      />
 
       <h2 className="cg-big-question">
         {game.question.fraction ? <FractionText text={game.question.prompt} /> : game.question.prompt}
@@ -2316,9 +2686,14 @@ function BalloonGame({
 
       </div>
 
-      <div className="cg-feedback">
-        {game.feedback}
-      </div>
+        </>
+      )}
+
+      <AnswerBanner
+        feedback={game.feedback}
+        selected={game.selected}
+        question={game.question}
+      />
 
       <div className="cg-action-row">
         <button onClick={game.restart}>
@@ -2347,7 +2722,8 @@ function TreasureGame({
   topicId,
   muted,
   onBack,
-  difficulty = 'mixed'
+  difficulty = 'mixed',
+  timed = false
 }) {
   const [questions, setQuestions] = useState(
     () => makeQuestions(topicId, difficulty)
@@ -2381,6 +2757,13 @@ function TreasureGame({
     return () => clearTimeout(timer.current)
   }, [])
 
+  const { seconds, ready } = useQuestionCountdown(
+    timed,
+    selected === null && !finished,
+    question,
+    answer
+  )
+
   function restart() {
     clearTimeout(timer.current)
 
@@ -2396,6 +2779,8 @@ function TreasureGame({
   }
 
   function answer(choice) {
+    if (ready > 0) return
+
     if (
       locked.current ||
       finished ||
@@ -2509,9 +2894,24 @@ function TreasureGame({
         </div>
       </div>
 
-      <div className="cg-feedback">
-        {feedback}
-      </div>
+      <AnswerBanner
+        feedback={feedback}
+        selected={selected}
+        question={question}
+      />
+
+      <ReadyBanner
+        count={ready}
+        theme="treasure"
+        muted={muted}
+      />
+
+      {ready === 0 && (
+        <>
+      <QuestionCountdown
+        enabled={timed && !finished}
+        seconds={seconds}
+      />
 
       <QuestionCard
         question={question}
@@ -2519,6 +2919,8 @@ function TreasureGame({
         selected={selected}
         locked={selected !== null || finished}
       />
+        </>
+      )}
 
       <div className="cg-action-row">
         <button onClick={restart}>
@@ -2547,13 +2949,15 @@ function MoleGame({
   topicId,
   muted,
   onBack,
-  difficulty = 'mixed'
+  difficulty = 'mixed',
+  timed = false
 }) {
   const game = useQuestionRound(
     topicId,
     muted,
     10,
-    difficulty
+    difficulty,
+    timed
   )
 
   if (!game.question) return null
@@ -2572,6 +2976,19 @@ function MoleGame({
         </strong>
 
       </div>
+
+      <ReadyBanner
+        count={game.ready}
+        theme="moles"
+        muted={muted}
+      />
+
+      {game.ready === 0 && (
+        <>
+      <QuestionCountdown
+        enabled={timed && !game.finished}
+        seconds={game.seconds}
+      />
 
       <h2 className="cg-big-question">
         {game.question.fraction ? <FractionText text={game.question.prompt} /> : game.question.prompt}
@@ -2631,9 +3048,14 @@ function MoleGame({
 
       </div>
 
-      <div className="cg-feedback">
-        {game.feedback}
-      </div>
+        </>
+      )}
+
+      <AnswerBanner
+        feedback={game.feedback}
+        selected={game.selected}
+        question={game.question}
+      />
 
       <div className="cg-action-row">
         <button onClick={game.restart}>
@@ -3058,8 +3480,57 @@ export default function CalendarGames({
       : 'days'
   )
 
-  const [difficulty, setDifficulty] = useState('mixed')
+  const [savedPreferences] = useState(() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem('egh-teacher-settings') || '{}'
+      ) || {}
+    } catch {
+      return {}
+    }
+  })
+
+  const [difficulty, setDifficulty] = useState(
+    ['easy', 'medium', 'hard', 'mixed'].includes(
+      savedPreferences.difficulty
+    )
+      ? savedPreferences.difficulty
+      : 'mixed'
+  )
+
   const [muted, setMuted] = useState(false)
+
+  const [timed, setTimed] = useState(
+    savedPreferences.timed === true
+  )
+
+  const [teamCount, setTeamCount] = useState(
+    [2, 3, 4].includes(savedPreferences.teamCount)
+      ? savedPreferences.teamCount
+      : 2
+  )
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'egh-teacher-settings',
+        JSON.stringify({
+          difficulty,
+          timed,
+          teamCount
+        })
+      )
+    } catch {
+      // Continue normally if browser storage is unavailable.
+    }
+  }, [difficulty, timed, teamCount])
+
+  const supportsTimer = [
+    'race',
+    'balloons',
+    'treasure',
+    'moles'
+  ].includes(game)
 
   const [audioSettings, updateAudioSettings] =
     useState(getAudioSettings)
@@ -3068,8 +3539,164 @@ export default function CalendarGames({
     return subscribeAudio(updateAudioSettings)
   }, [])
   const [gameVersion, setGameVersion] = useState(0)
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => window.innerWidth > 850
+  )
+  const [topicSearch, setTopicSearch] = useState('')
+
+  const topicGroups = [
+    {
+      title: 'Grammar',
+      topics: [
+        'Past Simple',
+        'Present Simple',
+        'Present Continuous',
+        'Gerunds & Infinitives',
+        'Direct and Indirect Objects',
+        'Causative Verbs',
+        'Prepositions of Place',
+        'Comparatives & Superlatives'
+      ]
+    },
+    {
+      title: 'Phonics',
+      topics: [
+        'Basic Phonics',
+        'Advanced Phonics'
+      ]
+    },
+    {
+      title: 'Vocabulary',
+      topics: [
+        'Opposites',
+        'Feelings',
+        'Fruit',
+        'Vegetables',
+        'Weather',
+        'Seasons',
+        'Places Around Town'
+      ]
+    },
+    {
+      title: 'Calendar',
+      topics: [
+        'Days of the Week',
+        'Months of the Year',
+        'Ordinal Numbers'
+      ]
+    }
+  ]
+
+  const groupedTitles = new Set(
+    topicGroups.flatMap(group => group.topics)
+  )
+
+  topicGroups.push({
+    title: 'Mathematics and Other Topics',
+    topics: Object.values(allTopics)
+      .map(item => item.title)
+      .filter(title => !groupedTitles.has(title))
+  })
 
   const pageRef = useRef(null)
+  const [classroomMode, setClassroomMode] = useState(false)
+  const [classroomScale, setClassroomScale] = useState(1)
+  const fitRef = useRef(null)
+
+  useEffect(() => {
+    function updateFullscreen() {
+      setClassroomMode(
+        document.fullscreenElement === pageRef.current
+      )
+    }
+
+    document.addEventListener(
+      'fullscreenchange',
+      updateFullscreen
+    )
+
+    updateFullscreen()
+
+    return () => {
+      document.removeEventListener(
+        'fullscreenchange',
+        updateFullscreen
+      )
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!classroomMode) {
+      setClassroomScale(1)
+      return
+    }
+
+    const content = fitRef.current
+    const page = pageRef.current
+
+    if (!content || !page) return
+
+    let frame = 0
+
+    function fitGame() {
+      cancelAnimationFrame(frame)
+
+      frame = requestAnimationFrame(() => {
+        const toolbar = page.querySelector('.cg-toolbar')
+
+        const availableHeight =
+          page.clientHeight -
+          (toolbar?.offsetHeight || 0) - 36
+
+        const availableWidth =
+          page.clientWidth - 32
+
+        const contentHeight = Math.max(
+          content.offsetHeight,
+          content.scrollHeight,
+          1
+        )
+
+        const contentWidth = Math.max(
+          content.offsetWidth,
+          content.scrollWidth,
+          1
+        )
+
+        const scale = Math.min(
+          1,
+          availableHeight / contentHeight,
+          availableWidth / contentWidth
+        )
+
+        setClassroomScale(Math.max(0.01, scale))
+      })
+    }
+
+    const observer = new ResizeObserver(fitGame)
+
+    observer.observe(content)
+    observer.observe(page)
+
+    const changes = new MutationObserver(fitGame)
+
+    changes.observe(content, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    })
+
+    window.addEventListener('resize', fitGame)
+
+    fitGame()
+
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      changes.disconnect()
+      window.removeEventListener('resize', fitGame)
+    }
+  }, [classroomMode])
 
   const topic = allTopics[topicId]
 
@@ -3121,7 +3748,11 @@ export default function CalendarGames({
 
   return (
     <main
-      className="cg-page"
+      className={
+        classroomMode
+          ? 'cg-page cg-classroom-mode'
+          : 'cg-page'
+      }
       ref={pageRef}
     >
 
@@ -3153,8 +3784,13 @@ export default function CalendarGames({
               : '🔊 Sound On'}
           </button>
 
-          <button onClick={toggleFullscreen}>
-            ⛶ Fullscreen
+          <button
+            className="cg-classroom-toggle"
+            onClick={toggleFullscreen}
+          >
+            {classroomMode
+              ? 'Exit Full Screen'
+              : 'Classroom Mode'}
           </button>
 
         </div>
@@ -3244,51 +3880,118 @@ export default function CalendarGames({
 
       </header>
 
-      {/* TOPIC SELECTOR */}
+      {/* SEPARATE GAME NAVIGATION */}
 
-      <div className="cg-topic-switch">
+      <div className="cg-workspace-controls">
+        <button
+          className="cg-sidebar-toggle"
+          aria-expanded={sidebarOpen}
+          onClick={() => setSidebarOpen(previous => !previous)}
+        >
+          {sidebarOpen ? 'Hide Topics' : 'Show Topics'}
+        </button>
 
-        {Object.entries(allTopics).map(
-          ([id, item]) => (
-            <button
-              key={id}
-              className={
-                topicId === id
-                  ? 'cg-active'
-                  : ''
-              }
-              onClick={() => changeTopic(id)}
-            >
-              {item.icon} {item.title}
-            </button>
-          )
+        <label className="cg-game-select">
+          <strong>Game Type</strong>
+          <select
+            value={game}
+            onChange={event => changeGame(event.target.value)}
+          >
+            {gameFormats.map(item => (
+              <option key={item.id} value={item.id}>
+                {item.icon} {getGameTitle(item, topicId) || item.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div className={`cg-workspace ${
+        sidebarOpen ? 'cg-sidebar-open' : ''
+      }`}>
+
+        {sidebarOpen && (
+          <aside className="cg-topic-sidebar">
+
+            <h3>Learning Topics</h3>
+
+            <input
+              className="cg-topic-search"
+              type="search"
+              aria-label="Search learning topics"
+              placeholder="Search topics..."
+              value={topicSearch}
+              onChange={event => setTopicSearch(event.target.value)}
+            />
+
+            <nav className="cg-sidebar-scroll" aria-label="Learning topics">
+              {topicGroups.map(group => {
+                const entries = Object.entries(allTopics)
+                  .filter(([id, item]) =>
+                    group.topics.includes(item.title) &&
+                    item.title.toLowerCase().includes(
+                      topicSearch.trim().toLowerCase()
+                    )
+                  )
+
+                if (!entries.length) return null
+
+                return (
+                  <section key={group.title} className="cg-sidebar-group">
+                    <h4>{group.title}</h4>
+
+                    {entries.map(([id, item]) => (
+                      <button
+                        key={id}
+                        className={topicId === id ? 'cg-active' : ''}
+                        aria-current={topicId === id ? 'true' : undefined}
+                        onClick={() => {
+                          changeTopic(id)
+
+                          if (window.innerWidth <= 850) {
+                            setSidebarOpen(false)
+                          }
+                        }}
+                      >
+                        <span>{item.icon}</span>
+                        <span>{item.title}</span>
+                      </button>
+                    ))}
+                  </section>
+                )
+              })}
+
+              {!Object.values(allTopics).some(item =>
+                item.title.toLowerCase().includes(
+                  topicSearch.trim().toLowerCase()
+                )
+              ) && (
+                <p>No matching topics.</p>
+              )}
+            </nav>
+
+          </aside>
         )}
 
-      </div>
+        <section
+          className="cg-main-play"
+          ref={fitRef}
+          style={classroomMode ? {
+            transform: `scale(${classroomScale})`,
+            transformOrigin: 'top center'
+          } : undefined}
+        >
 
-      {/* GAME SELECTOR */}
+          <div className="cg-settings-panel">
+            <h3>Game Settings</h3>
 
-      <div className="cg-format-switch">
-
-        {gameFormats.map(item => (
-          <button
-            key={item.id}
-            className={
-              game === item.id
-                ? 'cg-active'
-                : ''
-            }
-            onClick={() => changeGame(item.id)}
-          >
-            {item.icon}{' '}
-            {getGameTitle(item, topicId)}
-          </button>
-        ))}
-
-      </div>
 
       {(isAmPmTopic(topicId) || isClockTopic(topicId) || isLengthTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId) || isShapeSizeTopic(topicId) || isObjectTopic(topicId) || isCausativeTopic(topicId) || isPrepositionTopic(topicId) || isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
         <div className="cg-action-row">
+          <strong className="cg-difficulty-label">
+            Difficulty
+          </strong>
+
           {difficultyLevels.map(level => (
             <button
               key={level.id}
@@ -3305,7 +4008,45 @@ export default function CalendarGames({
         </div>
       )}
 
-      {/* ACTIVE GAME */}
+      {supportsTimer && (
+        <div style={{
+          background: '#ffffff',
+          color: '#1e293b',
+          border: '2px solid #cbd5e1',
+          borderRadius: '14px',
+          padding: '14px',
+          margin: '12px 0',
+          textAlign: 'center'
+        }}>
+          <strong>Game Mode</strong>
+
+          <div className="cg-action-row">
+            <button
+              className={!timed ? 'cg-active' : ''}
+              onClick={() => setTimed(false)}
+            >
+              Untimed
+            </button>
+
+            <button
+              className={timed ? 'cg-active' : ''}
+              onClick={() => setTimed(true)}
+            >
+              Timed - 20 Seconds
+            </button>
+          </div>
+
+          <small>
+            {timed
+              ? '20 seconds for each question.'
+              : 'Answer at your own pace.'}
+          </small>
+        </div>
+      )}
+
+          </div>
+
+          {/* ACTIVE GAME */}
 
       <div className="cg-game-container">
 
@@ -3317,8 +4058,14 @@ export default function CalendarGames({
             : muted}
           onBack={goHome}
           difficulty={difficulty}
+          timed={supportsTimer && timed}
+          teamCount={teamCount}
+          setTeamCount={setTeamCount}
         />
 
+      </div>
+
+        </section>
       </div>
 
       {/* LEARNING NOTES */}
