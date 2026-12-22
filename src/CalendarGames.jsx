@@ -1,4 +1,10 @@
 import {
+  isLengthTopic,
+  makeLengthMemory,
+  makeLengthTrain
+} from './LengthQuestions'
+
+import {
   getAudioSettings,
   subscribeAudio,
   setAudioSettings,
@@ -179,6 +185,21 @@ function getGameTitle(format, topicId) {
       mole: 'Clock Whack-a-Mole',
       memory: 'Clock Memory Match',
       train: 'Clock Ordering Train'
+    }
+
+    if (titles[format.id]) {
+      return titles[format.id]
+    }
+  }
+
+  if (isLengthTopic(topicId)) {
+    const titles = {
+      race: 'Length Conversion Race',
+      balloon: 'Length Balloon Pop',
+      treasure: 'Length Treasure Hunt',
+      mole: 'Length Whack-a-Mole',
+      memory: 'Length Memory Match',
+      train: 'Length Ordering Train'
     }
 
     if (titles[format.id]) {
@@ -1893,6 +1914,8 @@ function VisualOrderingTrain({
       ? makeAmPmTrain(topicId, difficulty)
       : isClockTopic(topicId)
       ? makeClockTrain(topicId, difficulty)
+      : isLengthTopic(topicId)
+      ? makeLengthTrain(topicId, difficulty)
       : isPercentageTopic(topicId)
       ? makePercentageTrain(topicId, difficulty)
       : isFractionTopic(topicId)
@@ -1915,7 +1938,7 @@ function VisualOrderingTrain({
 
     if (item.id !== round.answer[selected.length]) {
       setFeedback(
-        (isAmPmTopic(topicId) || isClockTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId))
+        (isAmPmTopic(topicId) || isClockTopic(topicId) || isLengthTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId))
           ? 'Not quite! Try another card.'
           : 'Not quite! Try another shape.'
       )
@@ -1929,7 +1952,7 @@ function VisualOrderingTrain({
     setFeedback(
       next.length === round.answer.length
         ? 'Excellent! Correct order!'
-        : (isAmPmTopic(topicId) || isClockTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId))
+        : (isAmPmTopic(topicId) || isClockTopic(topicId) || isLengthTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId))
         ? 'Well done! Choose the next card.'
         : 'Well done! Choose the next shape.'
     )
@@ -1954,6 +1977,8 @@ function VisualOrderingTrain({
         ? makeAmPmTrain(topicId, difficulty)
         : isClockTopic(topicId)
         ? makeClockTrain(topicId, difficulty)
+        : isLengthTopic(topicId)
+        ? makeLengthTrain(topicId, difficulty)
         : isPercentageTopic(topicId)
         ? makePercentageTrain(topicId, difficulty)
         : isFractionTopic(topicId)
@@ -2023,7 +2048,9 @@ function VisualOrderingTrain({
   return (
     <section style={panelStyle}>
       <h2>
-        {isPercentageTopic(topicId)
+        {isLengthTopic(topicId)
+          ? '🚂 Length Ordering Train'
+          : isPercentageTopic(topicId)
           ? '🚂 Percentage Ordering Train'
           : isFractionTopic(topicId)
           ? '🚂 Fraction Ordering Train'
@@ -2065,7 +2092,7 @@ function VisualOrderingTrain({
               {item ? (
                 <img
                   src={item.picture}
-                  alt={(isAmPmTopic(topicId) || isClockTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId)) ? item.size : item.size + ' shape'}
+                  alt={(isAmPmTopic(topicId) || isClockTopic(topicId) || isLengthTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId)) ? item.size : item.size + ' shape'}
                   style={imageStyle}
                 />
               ) : (
@@ -2079,7 +2106,7 @@ function VisualOrderingTrain({
       </div>
 
       <h3>
-        {(isAmPmTopic(topicId) || isClockTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId))
+        {(isAmPmTopic(topicId) || isClockTopic(topicId) || isLengthTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId))
           ? isAmPmTopic(topicId) ? 'Choose the times in the correct chronological order.' : 'Choose the cards in the correct numerical order.'
           : 'Choose the shapes in the correct order.'}
       </h3>
@@ -2093,7 +2120,7 @@ function VisualOrderingTrain({
               key={item.id}
               disabled={used || correct}
               onClick={() => choose(item)}
-              aria-label={(isAmPmTopic(topicId) || isClockTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId)) ? item.size : item.size + ' shape'}
+              aria-label={(isAmPmTopic(topicId) || isClockTopic(topicId) || isLengthTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId)) ? item.size : item.size + ' shape'}
               style={{
                 ...buttonStyle,
                 opacity: used ? 0.25 : 1,
@@ -2102,7 +2129,7 @@ function VisualOrderingTrain({
             >
               <img
                 src={item.picture}
-                alt={(isAmPmTopic(topicId) || isClockTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId)) ? item.size : item.size + ' shape'}
+                alt={(isAmPmTopic(topicId) || isClockTopic(topicId) || isLengthTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId)) ? item.size : item.size + ' shape'}
                 style={imageStyle}
               />
             </button>
@@ -2146,7 +2173,7 @@ function VisualOrderingTrain({
 }
 
 function TrainGame(props) {
-  if (isAmPmTopic(props.topicId) || isClockTopic(props.topicId) || isPercentageTopic(props.topicId) || isFractionTopic(props.topicId) || isShapeSizeTopic(props.topicId)) {
+  if (isAmPmTopic(props.topicId) || isClockTopic(props.topicId) || isLengthTopic(props.topicId) || isPercentageTopic(props.topicId) || isFractionTopic(props.topicId) || isShapeSizeTopic(props.topicId)) {
     return <VisualOrderingTrain {...props} />
   }
 
@@ -2679,6 +2706,8 @@ const adjustablePairs =
       ? makeAmPmMemory(topicId, difficulty)
       : isClockTopic(topicId)
       ? makeClockMemory(topicId, difficulty)
+      : isLengthTopic(topicId)
+      ? makeLengthMemory(topicId, difficulty)
       : isPercentageTopic(topicId)
       ? makePercentageMemory(topicId, difficulty)
       : isFractionTopic(topicId)
@@ -3252,7 +3281,7 @@ export default function CalendarGames({
 
       </div>
 
-      {(isAmPmTopic(topicId) || isClockTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId) || isShapeSizeTopic(topicId) || isObjectTopic(topicId) || isCausativeTopic(topicId) || isPrepositionTopic(topicId) || isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
+      {(isAmPmTopic(topicId) || isClockTopic(topicId) || isLengthTopic(topicId) || isPercentageTopic(topicId) || isFractionTopic(topicId) || isShapeSizeTopic(topicId) || isObjectTopic(topicId) || isCausativeTopic(topicId) || isPrepositionTopic(topicId) || isTenseTopic(topicId) || isWeatherTopic(topicId) || isPhonicsTopic(topicId) || isPlacesTopic(topicId)) && (
         <div className="cg-action-row">
           {difficultyLevels.map(level => (
             <button

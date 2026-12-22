@@ -5,7 +5,7 @@ const categories = [
     title: 'Grammar',
     icon: '📚',
     topics: [
-      'Past Tense',
+      'Past Simple',
       'Present Simple',
       'Present Continuous',
       'Gerunds & Infinitives',
@@ -59,6 +59,7 @@ const categories = [
       'Multiplication with Fractions',
       'Division with Fractions',
       'Percentages',
+      'Length - cm and mm Conversions',
       'Reading Analog Clocks',
       'AM and PM',
       'Quadrilaterals',

@@ -1,8 +1,22 @@
+import {
+  makePastSimpleQuestions,
+  makePastSimpleBoard,
+  makePastSimpleMemory,
+  makePastSimpleTrain
+} from './PastSimpleQuestions.js'
+
 // ==========================================
 // TENSE TOPICS
 // ==========================================
 
 export const tenseTopics = {
+  pastTense: {
+    title: 'Past Simple',
+    icon: '📅',
+    type: 'tense',
+    unit: 'past simple'
+  },
+
   presentSimple: {
     title: 'Present Simple',
     icon: '📅',
@@ -582,6 +596,10 @@ export function makeTenseQuestions(
   topicId,
   difficulty = 'mixed'
 ) {
+  if (topicId === 'pastTense') {
+    return makePastSimpleQuestions(difficulty)
+  }
+
   if (topicId === 'presentSimple') {
     return makePresentSimpleQuestions(difficulty)
   }
@@ -601,6 +619,10 @@ export function makeTenseBoard(
   topicId,
   difficulty = 'mixed'
 ) {
+  if (topicId === 'pastTense') {
+    return makePastSimpleBoard(difficulty)
+  }
+
   const topic = tenseTopics[topicId]
 
   if (!topic) return null
@@ -639,6 +661,10 @@ export function makeTenseMemory(
   topicId,
   difficulty = 'mixed'
 ) {
+  if (topicId === 'pastTense') {
+    return makePastSimpleMemory(difficulty)
+  }
+
   if (!isTenseTopic(topicId)) return []
 
   const pairCount =
@@ -683,6 +709,10 @@ export function makeTenseSentences(
   topicId,
   difficulty = 'mixed'
 ) {
+  if (topicId === 'pastTense') {
+    return makePastSimpleTrain(difficulty)
+  }
+
   if (!isTenseTopic(topicId)) return []
 
   const pool =

@@ -1,4 +1,10 @@
 import {
+  lengthTopics,
+  isLengthTopic,
+  makeLengthQuestions
+} from './LengthQuestions'
+
+import {
   amPmTopics,
   isAmPmTopic,
   makeAmPmQuestions
@@ -339,6 +345,10 @@ export function makeQuestions(topicId, difficulty = 'mixed') {
 
   if (isClockTopic(topicId)) {
     return makeClockQuestions(topicId, difficulty)
+  }
+
+  if (isLengthTopic(topicId)) {
+    return makeLengthQuestions(topicId, difficulty)
   }
 
   if (isPercentageTopic(topicId)) {
@@ -861,6 +871,7 @@ export const allTopics = {
   ...shapeSizeTopics,
   ...fractionTopics,
   ...percentageTopics,
+  ...lengthTopics,
   ...clockTopics,
   ...amPmTopics
 }
