@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#e1effb"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<rect x="30" y="52" width="100" height="95" rx="16" fill="#263849" opacity=".15"/>
+<rect x="30" y="45" width="100" height="95" rx="16" fill="#529bd4" stroke="white" stroke-width="4"/>
+<text x="80" y="100.83333333333334" font-family="Arial" font-weight="bold" font-size="25" text-anchor="middle" fill="white">Mon</text><rect x="140" y="52" width="100" height="95" rx="16" fill="#263849" opacity=".15"/>
+<rect x="140" y="45" width="100" height="95" rx="16" fill="#529bd4" stroke="white" stroke-width="4"/>
+<text x="190" y="100.833333333333" font-family="Arial" font-weight="bold" font-size="25" text-anchor="middle" fill="white">Tue</text><rect x="250" y="52" width="100" height="95" rx="16" fill="#263849" opacity=".15"/>
+<rect x="250" y="45" width="100" height="95" rx="16" fill="#529bd4" stroke="white" stroke-width="4"/>
+<text x="300" y="100.833333333333" font-family="Arial" font-weight="bold" font-size="25" text-anchor="middle" fill="white">Wed</text><rect x="360" y="52" width="100" height="95" rx="16" fill="#263849" opacity=".15"/>
+<rect x="360" y="45" width="100" height="95" rx="16" fill="#529bd4" stroke="white" stroke-width="4"/>
+<text x="410" y="100.833333333333" font-family="Arial" font-weight="bold" font-size="25" text-anchor="middle" fill="white">Thu</text><rect x="30" y="172" width="100" height="95" rx="16" fill="#263849" opacity=".15"/>
+<rect x="30" y="165" width="100" height="95" rx="16" fill="#529bd4" stroke="white" stroke-width="4"/>
+<text x="80" y="220.83333333333334" font-family="Arial" font-weight="bold" font-size="25" text-anchor="middle" fill="white">Fri</text><rect x="140" y="172" width="100" height="95" rx="16" fill="#263849" opacity=".15"/>
+<rect x="140" y="165" width="100" height="95" rx="16" fill="#e98665" stroke="white" stroke-width="4"/>
+<text x="190" y="220.833333333333" font-family="Arial" font-weight="bold" font-size="25" text-anchor="middle" fill="white">Sat</text><rect x="250" y="172" width="100" height="95" rx="16" fill="#263849" opacity=".15"/>
+<rect x="250" y="165" width="100" height="95" rx="16" fill="#e98665" stroke="white" stroke-width="4"/>
+<text x="300" y="220.833333333333" font-family="Arial" font-weight="bold" font-size="25" text-anchor="middle" fill="white">Sun</text>
+</svg>

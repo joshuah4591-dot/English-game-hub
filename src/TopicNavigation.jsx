@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { topicArtwork } from './TopicArtwork'
 
 const categories = [
   {
@@ -118,18 +119,28 @@ export default function TopicNavigation({
               {topics.map(topic => (
                 <article
                   key={topic}
-                  className="game-card"
+                  className="game-card illustrated-topic-card"
                   style={{
                     border: selectedTopic === topic
                       ? '3px solid #9333ea'
                       : undefined
                   }}
                 >
-                  <div className="game-icon">
-                    {category.icon}
+                  <div className="game-thumbnail topic-thumbnail">
+                    <img
+                      src={`/topic-art/${topicArtwork[topic].id}.svg`}
+                      alt=""
+                      loading="lazy"
+                      width="480"
+                      height="320"
+                    />
                   </div>
 
                   <h3>{topic}</h3>
+
+                  <p className="topic-description">
+                    {topicArtwork[topic].description}
+                  </p>
 
                   <button
                     className="play-button"

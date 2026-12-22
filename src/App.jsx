@@ -781,7 +781,7 @@ const connections = [
   {
     type: 'snake',
     from: 22,
-    to: 9,
+    to: 10,
     file: '/snake2.png',
     x: 190,
     y: 155,
@@ -792,7 +792,7 @@ const connections = [
   {
     type: 'snake',
     from: 29,
-    to: 19,
+    to: 17,
     file: '/snake3.png',
     x: 425,
     y: 35,
@@ -1452,6 +1452,14 @@ function startCalendarGame(game, topic) {
   const [moving, setMoving] = useState(false)
   const [question, setQuestion] = useState(null)
 
+  const [timedGame, setTimedGame] = useState(false)
+  const [secondsLeft, setSecondsLeft] = useState(20)
+  const [answerFeedback, setAnswerFeedback] = useState(null)
+
+  const questionAnswered = useRef(false)
+  const remainingTime = useRef(20000)
+  const finishTurnRef = useRef(null)
+
   useClassroomPopupFit(
     question !== null,
     '.classroom-question-popup',
@@ -1460,6 +1468,46 @@ function startCalendarGame(game, topic) {
 
   const [answerPopup, setAnswerPopup] =
     useState(false)
+
+  useEffect(() => {
+    questionAnswered.current = false
+    remainingTime.current = 20000
+    setSecondsLeft(20)
+  }, [question, page])
+
+  useEffect(() => {
+    if (
+      page !== 'game' ||
+      !timedGame ||
+      question === null ||
+      answerPopup ||
+      answerFeedback
+    ) return
+
+    const deadline = Date.now() + remainingTime.current
+
+    const interval = setInterval(() => {
+      const remaining = Math.max(0, deadline - Date.now())
+      remainingTime.current = remaining
+      setSecondsLeft(Math.ceil(remaining / 1000))
+
+      if (remaining === 0) {
+        clearInterval(interval)
+
+        if (!questionAnswered.current) {
+          finishTurnRef.current?.(false, true)
+        }
+      }
+    }, 100)
+
+    return () => {
+      clearInterval(interval)
+      remainingTime.current = Math.max(
+        0,
+        deadline - Date.now()
+      )
+    }
+  }, [page, timedGame, question, answerPopup, answerFeedback])
 
   const [trapPopup, setTrapPopup] =
     useState(false)
@@ -1514,6 +1562,10 @@ function startCalendarGame(game, topic) {
 
   function resetGame() {
     cancelTimers()
+    setAnswerFeedback(null)
+    setSecondsLeft(20)
+    remainingTime.current = 20000
+    questionAnswered.current = false
 
     actionLocked.current = false
     turnStart.current = 0
@@ -1850,7 +1902,32 @@ function startCalendarGame(game, topic) {
   // ANSWER HANDLING
   // ========================================
 
-  function finishTurn(correct) {
+  function finishTurn(correct, timedOut = false) {
+    if (
+      questionAnswered.current ||
+      question === null ||
+      moving ||
+      answerPopup ||
+      trapPopup
+    ) return
+
+    questionAnswered.current = true
+
+    setAnswerFeedback({
+      correct,
+      timedOut,
+      answer: topic.answers[question - 1]
+    })
+
+    schedule(() => {
+      setAnswerFeedback(null)
+      completeTurn(correct)
+    }, 2000)
+  }
+
+  finishTurnRef.current = finishTurn
+
+  function completeTurn(correct) {
     if (
       question === null ||
       moving ||
@@ -2022,46 +2099,50 @@ if (page === 'calendar') {
             </div>
           </nav>
 
-          <section className="hero">
-            <div className="hero-content">
-              <span className="welcome-tag">
-                PLAY • LEARN • LAUGH
-              </span>
+          <section className="hero learning-hero">
+  <div className="hero-content">
+    <span className="welcome-tag">
+      PLAY - EXPLORE - LEARN
+    </span>
 
-              <h1>
-                Learning English is{' '}
-                <span>an adventure!</span>
-              </h1>
+    <h1>
+      Big adventures.<br />
+      <span>Brilliant learning.</span>
+    </h1>
 
-              <p>
-                Big, colourful classroom games that make
-                practising English feel like playtime.
-              </p>
+    <p>
+      Discover a world of interactive English and maths games.
+      Master grammar, explore vocabulary, practise phonics
+      and build your mathematical skills through exciting
+      classroom challenges.
+    </p>
 
-              <button
-                className="main-button"
-                onClick={() => {
-                  document
-                    .getElementById('games')
-                    ?.scrollIntoView({
-                      behavior: 'smooth'
-                    })
-                }}
-              >
-                🐍 Choose a Topic
-              </button>
-            </div>
+    <button
+      className="main-button"
+      onClick={() => {
+        document.getElementById('games')
+          ?.scrollIntoView({ behavior: 'smooth' })
+      }}
+    >
+      Explore Learning Games
+    </button>
 
-            <div className="hero-art">
-              <span>🐍</span>
-              <span>🎲</span>
-              <span>🪜</span>
+    <div className="hero-features">
+      <span>English &amp; Maths</span>
+      <span>Classroom Friendly</span>
+      <span>Free Games</span>
+    </div>
+  </div>
 
-              <strong>
-                Ready to play?
-              </strong>
-            </div>
-          </section>
+  <div className="hero-art learning-hero-art">
+    <img
+      src="/learning-adventure.svg"
+      alt="A colourful learning adventure with books, letter cards, maths symbols, a racing car, a clock and a treasure chest."
+      width="800"
+      height="600"
+    />
+  </div>
+</section>
 
           <section
             className="games-section"
@@ -2070,11 +2151,11 @@ if (page === 'calendar') {
             <div className="section-heading">
               <div>
                 <span className="small-heading">
-                  CHOOSE AN ADVENTURE
+                  FIND YOUR NEXT LEARNING ADVENTURE
                 </span>
 
                 <h2>
-                  Classroom Games
+                  Explore Learning Topics
                 </h2>
               </div>
 
@@ -2127,9 +2208,7 @@ if (page === 'calendar') {
 
               {selectedTopic === 'Past Simple' && (
 <article className="game-card">
-                <div className="game-icon">
-                  🐍🪜
-                </div>
+                <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
 
                 <span className="game-category">
                   GRAMMAR
@@ -2160,9 +2239,7 @@ if (page === 'calendar') {
 
               {selectedTopic === 'Opposites' && (
 <article className="game-card">
-                <div className="game-icon">
-                  🔥❄️
-                </div>
+                <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
 
                 <span className="game-category">
                   VOCABULARY
@@ -2192,9 +2269,7 @@ if (page === 'calendar') {
 
               {selectedTopic === 'Gerunds & Infinitives' && (
 <article className="game-card">
-                <div className="game-icon">
-                  📝🎲
-                </div>
+                <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
 
                 <span className="game-category">
                   GRAMMAR
@@ -2223,9 +2298,7 @@ if (page === 'calendar') {
 
               {selectedTopic === 'Feelings' && (
 <article className="game-card">
-                <div className="game-icon">
-                  😊😢😡
-                </div>
+                <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
 
                 <span className="game-category">
                   VOCABULARY
@@ -2254,9 +2327,7 @@ if (page === 'calendar') {
 
               {selectedTopic === 'Ordinal Numbers' && (
 <article className="game-card">
-                <div className="game-icon">
-                  🥇🥈🥉
-                </div>
+                <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
 
                 <span className="game-category">
                   NUMBERS
@@ -2286,9 +2357,7 @@ if (page === 'calendar') {
 
               {selectedTopic === 'Division' && (
 <article className="game-card">
-                <div className="game-icon">
-                  ➗🔢
-                </div>
+                <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
 
                 <span className="game-category">
                   MATHEMATICS
@@ -2318,9 +2387,7 @@ if (page === 'calendar') {
 
               {selectedTopic === 'Basic Shapes' && (
 <article className="game-card">
-                <div className="game-icon">
-                  🔺🟦🟡
-                </div>
+                <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
 
                 <span className="game-category">
                   MATHEMATICS • GRADE 1
@@ -2351,9 +2418,7 @@ if (page === 'calendar') {
 
               {selectedTopic === 'Quadrilaterals' && (
 <article className="game-card">
-                <div className="game-icon">
-                  🟦🔶
-                </div>
+                <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
 
                 <span className="game-category">
                   MATHEMATICS
@@ -2383,9 +2448,7 @@ if (page === 'calendar') {
 
               {selectedTopic === 'Triangles' && (
 <article className="game-card">
-                <div className="game-icon">
-                  🔺📐
-                </div>
+                <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
 
                 <span className="game-category">
                   MATHEMATICS
@@ -2417,9 +2480,7 @@ if (page === 'calendar') {
 {selectedTopic === 'Fruit' && (
 <article className="game-card">
 
-  <div className="game-icon">
-    🍎🍌🍉
-  </div>
+  <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
 
   <span className="game-category">
     VOCABULARY
@@ -2449,9 +2510,7 @@ if (page === 'calendar') {
 {selectedTopic === 'Vegetables' && (
 <article className="game-card">
 
-  <div className="game-icon">
-    🥕🥦🥔
-  </div>
+  <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
 
   <span className="game-category">
     VOCABULARY
@@ -2481,9 +2540,7 @@ if (page === 'calendar') {
 {selectedTopic === 'Comparatives & Superlatives' && (
 <article className="game-card">
 
-  <div className="game-icon">
-    📏🏆
-  </div>
+  <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
 
   <span className="game-category">
     GRAMMAR
@@ -2511,7 +2568,7 @@ if (page === 'calendar') {
 
               {selectedTopic === 'Present Simple' && (
 <article className="game-card">
-  <div className="game-icon">🐍🪜</div>
+  <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
   <span className="game-category">
     PRESENT SIMPLE
   </span>
@@ -2531,7 +2588,7 @@ if (page === 'calendar') {
 
 {selectedTopic === 'Present Continuous' && (
 <article className="game-card">
-  <div className="game-icon">🐍🪜</div>
+  <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
   <span className="game-category">
     PRESENT CONTINUOUS
   </span>
@@ -2551,7 +2608,7 @@ if (page === 'calendar') {
 
 {selectedTopic === 'Reading Analog Clocks' && (
   <article className="game-card">
-    <div className="game-icon">🕒</div>
+    <div className="game-thumbnail"><img src="/game-art/clock.svg" alt="" loading="lazy" width="640" height="360" /></div>
     <span className="game-category">MATHEMATICS</span>
     <h3>Set the Clock</h3>
     <h4>Reading Analog Clocks</h4>
@@ -2571,7 +2628,7 @@ if (page === 'calendar') {
 
 {selectedTopic === 'AM and PM' && (
   <article className="game-card">
-    <div className="game-icon">🐍🌞</div>
+    <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
     <span className="game-category">MATHEMATICS</span>
     <h3>Snakes &amp; Ladders</h3>
     <h4>AM and PM</h4>
@@ -2590,7 +2647,7 @@ if (page === 'calendar') {
 
 {selectedTopic === 'Reading Analog Clocks' && (
   <article className="game-card">
-    <div className="game-icon">🐍🕒</div>
+    <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
     <span className="game-category">MATHEMATICS</span>
     <h3>Snakes &amp; Ladders</h3>
     <h4>Reading Analog Clocks</h4>
@@ -2609,7 +2666,7 @@ if (page === 'calendar') {
 
 {selectedTopic === 'Length - cm and mm Conversions' && (
   <article className="game-card">
-    <div className="game-icon">🐍📏</div>
+    <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
     <span className="game-category">MATHEMATICS</span>
     <h3>Snakes &amp; Ladders</h3>
     <h4>Length - cm and mm Conversions</h4>
@@ -2628,7 +2685,7 @@ if (page === 'calendar') {
 
 {selectedTopic === 'Percentages' && (
   <article className="game-card">
-    <div className="game-icon">🐍💯</div>
+    <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
     <span className="game-category">MATHEMATICS</span>
     <h3>Snakes &amp; Ladders</h3>
     <h4>Percentages</h4>
@@ -2649,7 +2706,7 @@ if (page === 'calendar') {
   .filter(([id, item]) => item.title === selectedTopic)
   .map(([id, item]) => (
     <article className="game-card" key={id}>
-      <div className="game-icon">🐍{item.icon}</div>
+      <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
       <span className="game-category">MATHEMATICS</span>
       <h3>Snakes &amp; Ladders</h3>
       <h4>{item.title}</h4>
@@ -2668,7 +2725,7 @@ if (page === 'calendar') {
 
 {selectedTopic === '2D Shapes - Size and Comparison' && (
   <article className="game-card">
-    <div className="game-icon">🐍🔺</div>
+    <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
     <span className="game-category">MATHEMATICS</span>
     <h3>Snakes &amp; Ladders</h3>
     <h4>2D Shapes - Size and Comparison</h4>
@@ -2687,7 +2744,7 @@ if (page === 'calendar') {
 
 {selectedTopic === 'Direct and Indirect Objects' && (
   <article className="game-card">
-    <div className="game-icon">🐍📝</div>
+    <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
     <span className="game-category">GRAMMAR</span>
     <h3>Snakes &amp; Ladders</h3>
     <h4>Direct and Indirect Objects</h4>
@@ -2707,7 +2764,7 @@ if (page === 'calendar') {
 
 {selectedTopic === 'Causative Verbs' && (
   <article className="game-card">
-    <div className="game-icon">🐍🗣️</div>
+    <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
     <span className="game-category">GRAMMAR</span>
     <h3>Snakes &amp; Ladders</h3>
     <h4>Causative Verbs</h4>
@@ -2726,7 +2783,7 @@ if (page === 'calendar') {
 
 {selectedTopic === 'Prepositions of Place' && (
   <article className="game-card">
-    <div className="game-icon">🐍📦</div>
+    <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
     <span className="game-category">GRAMMAR</span>
     <h3>Snakes &amp; Ladders</h3>
     <h4>Prepositions of Place</h4>
@@ -2745,7 +2802,7 @@ if (page === 'calendar') {
 
 {selectedTopic === 'Places Around Town' && (
   <article className="game-card">
-    <div className="game-icon">🐍🏙️</div>
+    <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
 
     <span className="game-category">
       VOCABULARY
@@ -2770,7 +2827,7 @@ if (page === 'calendar') {
 
 {selectedTopic === 'Weather' && (
 <article className="game-card">
-  <div className="game-icon">🐍☀️</div>
+  <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
   <span className="game-category">WEATHER</span>
   <h3>Snakes &amp; Ladders</h3>
   <h4>Weather</h4>
@@ -2788,7 +2845,7 @@ if (page === 'calendar') {
 
 {selectedTopic === 'Seasons' && (
 <article className="game-card">
-  <div className="game-icon">🐍🍂</div>
+  <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
   <span className="game-category">SEASONS</span>
   <h3>Snakes &amp; Ladders</h3>
   <h4>Seasons</h4>
@@ -2806,7 +2863,7 @@ if (page === 'calendar') {
 
 {selectedTopic === 'Basic Phonics' && (
 <article className="game-card">
-  <div className="game-icon">🐍🔤</div>
+  <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
   <span className="game-category">PHONICS</span>
   <h3>Snakes &amp; Ladders</h3>
   <h4>Basic Phonics</h4>
@@ -2825,7 +2882,7 @@ if (page === 'calendar') {
 
 {selectedTopic === 'Advanced Phonics' && (
 <article className="game-card">
-  <div className="game-icon">🐍🔡</div>
+  <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
   <span className="game-category">PHONICS</span>
   <h3>Snakes &amp; Ladders</h3>
   <h4>Advanced Phonics</h4>
@@ -3076,6 +3133,34 @@ if (page === 'calendar') {
               </button>
             </div>
           </details>
+
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
+            margin: '12px 0',
+            gap: '12px'
+          }}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setTimedGame(value => !value)}
+              style={{
+                padding: '12px 22px',
+                borderRadius: '12px',
+                border: '2px solid #9333ea',
+                background: timedGame ? '#9333ea' : '#ffffff',
+                color: timedGame ? '#ffffff' : '#581c87',
+                fontFamily: 'inherit',
+                fontWeight: 'bold',
+                fontSize: '17px',
+                cursor: busy ? 'default' : 'pointer'
+              }}
+            >
+              {timedGame
+                ? 'Timer: ON - 20 seconds'
+                : 'Timer: OFF - Untimed game'}
+            </button>
+          </div>
 
           <div className="game-top">
             <button
@@ -3392,8 +3477,50 @@ if (page === 'calendar') {
                       {topic.question}
                     </p>
 
+                    {timedGame && !answerFeedback && (
+                      <div style={{
+                        margin: '12px auto 20px',
+                        width: '100%',
+                        maxWidth: '500px'
+                      }}>
+                        <div style={{
+                          fontSize: '30px',
+                          fontWeight: 'bold',
+                          textAlign: 'center',
+                          color: secondsLeft <= 5
+                            ? '#dc2626'
+                            : secondsLeft <= 10
+                            ? '#ea580c'
+                            : '#15803d'
+                        }}>
+                          {secondsLeft} seconds
+                        </div>
+
+                        <div style={{
+                          height: '14px',
+                          background: '#e2e8f0',
+                          borderRadius: '20px',
+                          overflow: 'hidden'
+                        }}>
+                          <div style={{
+                            width: `${secondsLeft * 5}%`,
+                            height: '100%',
+                            background: secondsLeft <= 5
+                              ? '#ef4444'
+                              : secondsLeft <= 10
+                              ? '#f59e0b'
+                              : '#22c55e',
+                            transition: 'width 0.3s ease'
+                          }} />
+                        </div>
+                      </div>
+                    )}
+
                     <div className="challenge-word">
-                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isLengthTopic(gameType) || isPercentageTopic(gameType) || isClockTopic(gameType) || isAmPmTopic(gameType)) &&
+                      {(isWeatherTopic(gameType) || isPhonicsTopic(gameType) || isPlacesTopic(gameType) || isPrepositionTopic(gameType) || isCausativeTopic(gameType) || isObjectTopic(gameType) || isShapeSizeTopic(gameType) || isFractionTopic(gameType) || isLengthTopic(gameType) || isPercentageTopic(gameType) || isClockTopic(gameType) || isAmPmTopic(gameType) ||
+                        (topic.sentences?.[question - 1]
+                          ?.split('\n')[1]
+                          ?.split(' / ').length > 1)) &&
                        topic.sentences?.[question - 1] ? (
                         <>
                           {(topic.pictures?.[question - 1] ||
@@ -3425,9 +3552,12 @@ if (page === 'calendar') {
                           )}
 
                           <div style={{
-                            fontSize: 'clamp(22px, 3vw, 34px)',
-                            lineHeight: 1.4,
-                            marginBottom: '20px'
+                            fontSize: 'clamp(24px, 3.5vw, 38px)',
+                            lineHeight: 1.35,
+                            marginBottom: '22px',
+                            fontWeight: 'bold',
+                            textAlign: 'center',
+                            overflowWrap: 'anywhere'
                           }}>
                             {(isFractionTopic(gameType) || isLengthTopic(gameType) || isPercentageTopic(gameType) || isClockTopic(gameType) || isAmPmTopic(gameType)) ? (
                               <FractionText
@@ -3445,7 +3575,13 @@ if (page === 'calendar') {
 
                           <div style={{
                             display: 'grid',
-                            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                            gridTemplateColumns:
+                              (topic.sentences[question - 1]
+                                .split('\n')[1] || '')
+                                .split(' / ')
+                                .some(choice => choice.length > 24)
+                                ? 'minmax(0, 1fr)'
+                                : 'repeat(2, minmax(0, 1fr))',
                             gap: '12px'
                           }}>
                             {(topic.sentences[question - 1]
@@ -3462,11 +3598,18 @@ if (page === 'calendar') {
                                     )
                                   }
                                   style={{
-                                    padding: '15px',
+                                    padding: '12px 16px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '14px',
+                                    textAlign: 'left',
+                                    lineHeight: 1.35,
+                                    minWidth: 0,
+                                    overflowWrap: 'anywhere',
                                     background: '#f3e8ff',
                                     border: '2px solid #c084fc',
                                     borderRadius: '15px',
-                                    fontSize: 'clamp(18px, 3vw, 30px)',
+                                    fontSize: 'clamp(18px, 2.4vw, 28px)',
                                     fontFamily: 'inherit',
                                     fontWeight: 'bold',
                                     color: '#783ba3',
@@ -3480,9 +3623,33 @@ if (page === 'calendar') {
                                     e.currentTarget.style.background = '#f3e8ff'
                                   }}
                                 >
-                                  {(isFractionTopic(gameType) || isLengthTopic(gameType) || isPercentageTopic(gameType) || isClockTopic(gameType) || isAmPmTopic(gameType))
-                                    ? <FractionText text={choice} />
-                                    : choice}
+                                  <span
+                                    aria-hidden="true"
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      flexShrink: 0,
+                                      width: '36px',
+                                      height: '36px',
+                                      borderRadius: '10px',
+                                      background: '#783ba3',
+                                      color: '#ffffff',
+                                      fontSize: '20px',
+                                      fontWeight: 'bold'
+                                    }}
+                                  >
+                                    {String.fromCharCode(65 + i)}
+                                  </span>
+
+                                  <span style={{
+                                    flex: 1,
+                                    minWidth: 0
+                                  }}>
+                                    {(isFractionTopic(gameType) || isLengthTopic(gameType) || isPercentageTopic(gameType) || isClockTopic(gameType) || isAmPmTopic(gameType))
+                                      ? <FractionText text={choice} />
+                                      : choice}
+                                  </span>
                                 </button>
                               ))}
                           </div>
@@ -3522,6 +3689,7 @@ if (page === 'calendar') {
 
                     <button
                       className="reveal-button"
+                      disabled={answerFeedback !== null}
                       onClick={() =>
                         setAnswerPopup(true)
                       }
@@ -3586,6 +3754,85 @@ if (page === 'calendar') {
               </button>
             </aside>
           </div>
+
+          {answerFeedback && (
+            <div
+              role="status"
+              style={{
+                position: 'fixed',
+                inset: 0,
+                zIndex: 99999,
+                background: 'rgba(15, 23, 42, 0.55)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '24px'
+              }}
+            >
+              <div style={{
+                width: 'min(720px, 90vw)',
+                maxHeight: '85vh',
+                overflowY: 'auto',
+                boxSizing: 'border-box',
+                padding: '35px',
+                borderRadius: '28px',
+                textAlign: 'center',
+                background: answerFeedback.correct
+                  ? '#dcfce7'
+                  : '#fee2e2',
+                border: `5px solid ${
+                  answerFeedback.correct
+                    ? '#22c55e'
+                    : '#ef4444'
+                }`,
+                color: answerFeedback.correct
+                  ? '#166534'
+                  : '#991b1b',
+                boxShadow: '0 20px 60px rgba(0,0,0,0.3)'
+              }}>
+                <div style={{
+                  fontSize: '80px',
+                  lineHeight: 1.2
+                }}>
+                  {answerFeedback.correct ? '✓' : '✕'}
+                </div>
+
+                <div style={{
+                  fontSize: 'clamp(32px, 6vw, 64px)',
+                  fontWeight: 'bold'
+                }}>
+                  {answerFeedback.timedOut
+                    ? "TIME'S UP!"
+                    : answerFeedback.correct
+                    ? 'CORRECT!'
+                    : 'INCORRECT!'}
+                </div>
+
+                <p style={{
+                  fontSize: 'clamp(20px, 3vw, 30px)',
+                  fontWeight: 'bold',
+                  margin: '15px 0'
+                }}>
+                  {answerFeedback.correct
+                    ? 'Great answer!'
+                    : 'The correct answer is:'}
+                </p>
+
+                {!answerFeedback.correct && (
+                  <div style={{
+                    background: '#ffffff',
+                    borderRadius: '15px',
+                    padding: '18px',
+                    fontSize: 'clamp(20px, 3vw, 32px)'
+                  }}>
+                    <FractionText
+                      text={String(answerFeedback.answer)}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* ANSWER CELEBRATION */}
 

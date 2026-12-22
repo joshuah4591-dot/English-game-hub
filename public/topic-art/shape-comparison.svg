@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#dceeff"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<circle cx="75" cy="225" r="35" fill="#529bd4"/>
+<circle cx="205" cy="200" r="60" fill="#529bd4"/>
+<circle cx="370" cy="165" r="95" fill="#529bd4"/>
+<g font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle" fill="#354b64">
+<text x="75" y="295">Small</text>
+<text x="205" y="295">Medium</text>
+<text x="370" y="295">Large</text>
+</g>
+</svg>

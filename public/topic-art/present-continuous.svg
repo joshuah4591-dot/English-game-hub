@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#dceeff"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<g transform="translate(110 100)" stroke-linecap="round">
+<path d="M-16 100 L-25 155 M16 100 L25 155" stroke="#40536b" stroke-width="18"/>
+<path d="M-27 52 L-48 95 M27 52 L48 95" stroke="#e6b58c" stroke-width="14"/>
+<rect x="-32" y="35" width="64" height="78" rx="20" fill="#e98665"/>
+<circle r="33" fill="#efc39b"/>
+<path d="M-32 -5 Q-38 -45 0 -38 Q38 -38 32 -5 Q10 -30 -32 -5" fill="#594538"/>
+<circle cx="-11" cy="3" r="3.5" fill="#40352e"/>
+<circle cx="11" cy="3" r="3.5" fill="#40352e"/>
+<path d="M-10 15 Q0 24 10 15" fill="none" stroke="#8b5344" stroke-width="3"/>
+</g><rect x="205" y="72" width="235" height="65" rx="16" fill="#263849" opacity=".15"/>
+<rect x="205" y="65" width="235" height="65" rx="16" fill="#529bd4" stroke="white" stroke-width="4"/>
+<text x="322.5" y="108.833333333333" font-family="Arial" font-weight="bold" font-size="34" text-anchor="middle" fill="white">I am</text><rect x="205" y="157" width="235" height="65" rx="16" fill="#263849" opacity=".15"/>
+<rect x="205" y="150" width="235" height="65" rx="16" fill="#8c75cc" stroke="white" stroke-width="4"/>
+<text x="322.5" y="193.833333333333" font-family="Arial" font-weight="bold" font-size="34" text-anchor="middle" fill="white">reading</text><path d="M60 205 Q110 180 160 205 V245 Q110 225 60 245Z" fill="#fffdf1" stroke="#527aa6" stroke-width="4"/>
+</svg>

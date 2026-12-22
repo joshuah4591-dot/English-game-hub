@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#dff2e7"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<g transform="translate(100 85)" stroke-linecap="round">
+<path d="M-16 100 L-25 155 M16 100 L25 155" stroke="#40536b" stroke-width="18"/>
+<path d="M-27 52 L-48 95 M27 52 L48 95" stroke="#e6b58c" stroke-width="14"/>
+<rect x="-32" y="35" width="64" height="78" rx="20" fill="#61a6df"/>
+<circle r="33" fill="#efc39b"/>
+<path d="M-32 -5 Q-38 -45 0 -38 Q38 -38 32 -5 Q10 -30 -32 -5" fill="#594538"/>
+<circle cx="-11" cy="3" r="3.5" fill="#40352e"/>
+<circle cx="11" cy="3" r="3.5" fill="#40352e"/>
+<path d="M-10 15 Q0 24 10 15" fill="none" stroke="#8b5344" stroke-width="3"/>
+</g><g transform="translate(345 130)">
+<circle r="100" fill="#e9b548"/>
+<circle r="88" fill="#fffdf5"/>
+<g font-family="Arial" font-size="18" font-weight="bold" text-anchor="middle" fill="#354b64"><text x='36' y='-56'>1</text><text x='62' y='-30'>2</text><text x='72' y='6'>3</text><text x='62' y='42'>4</text><text x='36' y='68'>5</text><text x='0' y='78'>6</text><text x='-36' y='68'>7</text><text x='-62' y='42'>8</text><text x='-72' y='6'>9</text><text x='-62' y='-30'>10</text><text x='-36' y='-56'>11</text><text x='0' y='-66'>12</text></g>
+<path d="M0 0 V-46" transform="rotate(210)" stroke="#354b64" stroke-width="10" stroke-linecap="round"/>
+<path d="M0 0 V-65" transform="rotate(0)" stroke="#529dd5" stroke-width="7" stroke-linecap="round"/>
+<circle r="7" fill="#ed8667"/>
+</g><rect x="55" y="247" width="370" height="52" rx="16" fill="#263849" opacity=".15"/>
+<rect x="55" y="240" width="370" height="52" rx="16" fill="#56ad80" stroke="white" stroke-width="4"/>
+<text x="240" y="274.666666666667" font-family="Arial" font-weight="bold" font-size="26" text-anchor="middle" fill="white">Every morning</text>
+</svg>

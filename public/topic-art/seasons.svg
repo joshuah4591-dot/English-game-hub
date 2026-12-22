@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#edf2df"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<rect x="20" y="20" width="210" height="130" rx="20" fill="#cde8bc"/>
+<rect x="250" y="20" width="210" height="130" rx="20" fill="#ffe5a0"/>
+<rect x="20" y="170" width="210" height="130" rx="20" fill="#f4c99b"/>
+<rect x="250" y="170" width="210" height="130" rx="20" fill="#d4e9fa"/>
+<g font-family="Arial" font-weight="bold" font-size="25" text-anchor="middle" fill="#354b64">
+<text x="125" y="140">Spring</text>
+<text x="355" y="140">Summer</text>
+<text x="125" y="290">Autumn</text>
+<text x="355" y="290">Winter</text>
+</g>
+<circle cx="355" cy="75" r="38" fill="#efb53c"/>
+<g fill="#e98695">
+<circle cx="100" cy="65" r="25"/><circle cx="150" cy="65" r="25"/><circle cx="125" cy="90" r="25"/>
+</g>
+<circle cx="125" cy="65" r="16" fill="#f6d34e"/>
+<path d="M75 245 Q65 180 175 195 Q180 260 75 245Z" fill="#ce7941"/>
+<path d="M75 245 L160 205" stroke="#9b6238" stroke-width="5"/>
+<g stroke="white" stroke-width="8" stroke-linecap="round">
+<path d="M355 185 V260 M320 205 L390 245 M320 245 L390 205"/>
+</g>
+</svg>

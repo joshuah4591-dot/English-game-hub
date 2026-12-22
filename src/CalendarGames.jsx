@@ -2997,8 +2997,14 @@ export function CalendarGameCards({
               key={`${topicId}-${format.id}`}
             >
 
-              <div className="game-icon">
-                {format.icon}{topic.icon}
+              <div className="game-thumbnail">
+                <img
+                  src={`/game-art/${format.id}.svg`}
+                  alt=""
+                  loading="lazy"
+                  width="640"
+                  height="360"
+                />
               </div>
 
               <span className="game-category">

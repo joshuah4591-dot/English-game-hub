@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#eee4fa"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<rect x="25" y="52" width="205" height="70" rx="16" fill="#263849" opacity=".15"/>
+<rect x="25" y="45" width="205" height="70" rx="16" fill="#8c75cc" stroke="white" stroke-width="4"/>
+<text x="127.5" y="91.3333333333333" font-family="Arial" font-weight="bold" font-size="34" text-anchor="middle" fill="white">enjoy</text><rect x="250" y="52" width="205" height="70" rx="16" fill="#263849" opacity=".15"/>
+<rect x="250" y="45" width="205" height="70" rx="16" fill="#529bd4" stroke="white" stroke-width="4"/>
+<text x="352.5" y="91.3333333333333" font-family="Arial" font-weight="bold" font-size="34" text-anchor="middle" fill="white">want</text><rect x="25" y="167" width="205" height="85" rx="16" fill="#263849" opacity=".15"/>
+<rect x="25" y="160" width="205" height="85" rx="16" fill="#56ad80" stroke="white" stroke-width="4"/>
+<text x="127.5" y="213.166666666667" font-family="Arial" font-weight="bold" font-size="32" text-anchor="middle" fill="white">reading</text><rect x="250" y="167" width="205" height="85" rx="16" fill="#263849" opacity=".15"/>
+<rect x="250" y="160" width="205" height="85" rx="16" fill="#e6a647" stroke="white" stroke-width="4"/>
+<text x="352.5" y="213.166666666667" font-family="Arial" font-weight="bold" font-size="32" text-anchor="middle" fill="white">to read</text><path d="M125 125 V150 M355 125 V150" stroke="#53677d" stroke-width="7" stroke-linecap="round"/>
+</svg>

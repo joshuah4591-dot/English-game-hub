@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#c3edff"/>
+<g fill="white">
+ <ellipse cx="130" cy="65" rx="65" ry="22"/>
+ <ellipse cx="470" cy="80" rx="70" ry="24"/>
+</g>
+<path d="M0 185 Q150 45 320 185 Q480 65 640 180
+ V360 H0Z" fill="#a8d99a"/>
+<rect y="250" width="640" height="110" fill="#77ba76"/>
+<path d="M0 310 H640" stroke="#a17b55" stroke-width="40"
+ stroke-dasharray="20 16"/>
+<path d="M0 298 H640 M0 325 H640"
+ stroke="#56636b" stroke-width="8"/>
+<g stroke="#435568" stroke-width="9">
+ <path d="M150 260 H175 M300 260 H325 M450 260 H475"/>
+</g>
+<g transform="translate(20 145)">
+ <rect y="40" width="135" height="100" rx="12" fill="#dd6656"/>
+ <rect x="0" y="0" width="70" height="100" rx="10" fill="#ef8b54"/>
+ <rect x="12" y="12" width="45" height="45" rx="6" fill="#d6f5ff"/>
+ <rect x="65" y="40" width="70" height="80" rx="25" fill="#e85e4c"/>
+ <rect x="95" y="8" width="25" height="45" fill="#435568"/>
+ <rect x="88" y="0" width="40" height="15" rx="5" fill="#435568"/>
+ <circle cx="135" cy="77" r="17" fill="#ffd56c"/>
+ <circle cx="35" cy="140" r="26" fill="#344656"/>
+ <circle cx="110" cy="140" r="26" fill="#344656"/>
+ <circle cx="35" cy="140" r="12" fill="#d9e2e8"/>
+ <circle cx="110" cy="140" r="12" fill="#d9e2e8"/>
+</g>
+<g transform="translate(180 185)">
+ <rect width="125" height="100" rx="12" fill="#549fdf"/>
+ <rect x="12" y="12" width="101" height="65" rx="8" fill="#e3f5ff"/>
+ <text x="62" y="61" text-anchor="middle"
+ font-family="Arial" font-size="52" font-weight="bold" fill="#3677ae">1</text>
+ <circle cx="25" cy="100" r="20" fill="#344656"/>
+ <circle cx="100" cy="100" r="20" fill="#344656"/>
+</g>
+<g transform="translate(330 185)">
+ <rect width="125" height="100" rx="12" fill="#e9b849"/>
+ <rect x="12" y="12" width="101" height="65" rx="8" fill="#fff4cc"/>
+ <text x="62" y="61" text-anchor="middle"
+ font-family="Arial" font-size="52" font-weight="bold" fill="#b68125">2</text>
+ <circle cx="25" cy="100" r="20" fill="#344656"/>
+ <circle cx="100" cy="100" r="20" fill="#344656"/>
+</g>
+<g transform="translate(480 185)">
+ <rect width="125" height="100" rx="12" fill="#8c79d1"/>
+ <rect x="12" y="12" width="101" height="65" rx="8" fill="#eee8ff"/>
+ <text x="62" y="61" text-anchor="middle"
+ font-family="Arial" font-size="52" font-weight="bold" fill="#7257b6">3</text>
+ <circle cx="25" cy="100" r="20" fill="#344656"/>
+ <circle cx="100" cy="100" r="20" fill="#344656"/>
+</g>
+<g fill="white" opacity=".85">
+ <circle cx="125" cy="115" r="18"/>
+ <circle cx="100" cy="85" r="24"/>
+ <circle cx="65" cy="60" r="30"/>
+</g></svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#f7ead8"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<g fill="#cf995a" stroke="#a97542" stroke-width="4">
+<rect x="30" y="145" width="120" height="100" rx="8"/>
+<rect x="180" y="145" width="120" height="100" rx="8"/>
+<rect x="330" y="80" width="120" height="100" rx="8"/>
+</g>
+<g fill="#e69c56" stroke="#ba773e" stroke-width="3">
+<circle cx="90" cy="115" r="34"/>
+<circle cx="240" cy="190" r="34"/>
+<circle cx="390" cy="220" r="34"/>
+</g>
+<g fill="#e69c56">
+<path d="M60 100 L62 65 L85 85 L115 65 L120 100Z"/>
+<path d="M210 175 L212 140 L235 160 L265 140 L270 175Z"/>
+<path d="M360 205 L362 170 L385 190 L415 170 L420 205Z"/>
+</g>
+<g fill="#354b64">
+<circle cx="80" cy="115" r="4"/><circle cx="100" cy="115" r="4"/>
+<circle cx="230" cy="190" r="4"/><circle cx="250" cy="190" r="4"/>
+<circle cx="380" cy="220" r="4"/><circle cx="400" cy="220" r="4"/>
+</g>
+<g font-family="Arial" font-weight="bold" font-size="26" text-anchor="middle" fill="#354b64">
+<text x="90" y="290">on</text>
+<text x="240" y="290">in</text>
+<text x="390" y="290">under</text>
+</g>
+</svg>

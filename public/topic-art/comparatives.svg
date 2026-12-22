@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#fff0ce"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<g fill="#e8b54d" stroke="#bd8935" stroke-width="3">
+<rect x="60" y="180" width="60" height="80" rx="12"/>
+<rect x="210" y="115" width="60" height="145" rx="12"/>
+<rect x="360" y="40" width="60" height="220" rx="12"/>
+</g>
+<g fill="#f7dc87">
+<circle cx="90" cy="190" r="22"/>
+<circle cx="240" cy="125" r="22"/>
+<circle cx="390" cy="50" r="22"/>
+</g>
+<g font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle" fill="#354b64">
+<text x="90" y="295">tall</text>
+<text x="240" y="295">taller</text>
+<text x="390" y="295">tallest</text>
+</g>
+</svg>

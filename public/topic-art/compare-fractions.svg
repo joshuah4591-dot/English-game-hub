@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#e0f1e8"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<g transform="translate(110 130)">
+<circle r="87" fill="#d2c6a7"/>
+<path d='M0 0 L0 -82 A82 82 0 0 1 82 0 Z' fill='#529bd4' stroke='#ffffff' stroke-width='3'/><path d='M0 0 L82 0 A82 82 0 0 1 0 82 Z' fill='#fff9e7' stroke='#ffffff' stroke-width='3'/><path d='M0 0 L0 82 A82 82 0 0 1 -82 0 Z' fill='#fff9e7' stroke='#ffffff' stroke-width='3'/><path d='M0 0 L-82 0 A82 82 0 0 1 0 -82 Z' fill='#fff9e7' stroke='#ffffff' stroke-width='3'/>
+<text y="125" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="34" fill="#354b64">1/4</text>
+</g><g transform="translate(370 130)">
+<circle r="87" fill="#d2c6a7"/>
+<path d='M0 0 L0 -82 A82 82 0 0 1 82 0 Z' fill='#529bd4' stroke='#ffffff' stroke-width='3'/><path d='M0 0 L82 0 A82 82 0 0 1 0 82 Z' fill='#529bd4' stroke='#ffffff' stroke-width='3'/><path d='M0 0 L0 82 A82 82 0 0 1 -82 0 Z' fill='#529bd4' stroke='#ffffff' stroke-width='3'/><path d='M0 0 L-82 0 A82 82 0 0 1 0 -82 Z' fill='#fff9e7' stroke='#ffffff' stroke-width='3'/>
+<text y="125" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="34" fill="#354b64">3/4</text>
+</g><rect x="205" y="107" width="70" height="70" rx="16" fill="#263849" opacity=".15"/>
+<rect x="205" y="100" width="70" height="70" rx="16" fill="#56ad80" stroke="white" stroke-width="4"/>
+<text x="240" y="149" font-family="Arial" font-weight="bold" font-size="42" text-anchor="middle" fill="white">&lt;</text>
+</svg>

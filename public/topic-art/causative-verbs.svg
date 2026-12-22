@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#e2ecfa"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<g transform="translate(90 90)" stroke-linecap="round">
+<path d="M-16 100 L-25 155 M16 100 L25 155" stroke="#40536b" stroke-width="18"/>
+<path d="M-27 52 L-48 95 M27 52 L48 95" stroke="#e6b58c" stroke-width="14"/>
+<rect x="-32" y="35" width="64" height="78" rx="20" fill="#529bd4"/>
+<circle r="33" fill="#efc39b"/>
+<path d="M-32 -5 Q-38 -45 0 -38 Q38 -38 32 -5 Q10 -30 -32 -5" fill="#594538"/>
+<circle cx="-11" cy="3" r="3.5" fill="#40352e"/>
+<circle cx="11" cy="3" r="3.5" fill="#40352e"/>
+<path d="M-10 15 Q0 24 10 15" fill="none" stroke="#8b5344" stroke-width="3"/>
+</g><g transform="translate(390 90)" stroke-linecap="round">
+<path d="M-16 100 L-25 155 M16 100 L25 155" stroke="#40536b" stroke-width="18"/>
+<path d="M-27 52 L-48 95 M27 52 L48 95" stroke="#e6b58c" stroke-width="14"/>
+<rect x="-32" y="35" width="64" height="78" rx="20" fill="#56ad80"/>
+<circle r="33" fill="#efc39b"/>
+<path d="M-32 -5 Q-38 -45 0 -38 Q38 -38 32 -5 Q10 -30 -32 -5" fill="#594538"/>
+<circle cx="-11" cy="3" r="3.5" fill="#40352e"/>
+<circle cx="11" cy="3" r="3.5" fill="#40352e"/>
+<path d="M-10 15 Q0 24 10 15" fill="none" stroke="#8b5344" stroke-width="3"/>
+</g><rect x="160" y="47" width="160" height="52" rx="16" fill="#263849" opacity=".15"/>
+<rect x="160" y="40" width="160" height="52" rx="16" fill="#8c75cc" stroke="white" stroke-width="4"/>
+<text x="240" y="74.3333333333333" font-family="Arial" font-weight="bold" font-size="25" text-anchor="middle" fill="white">make</text><rect x="160" y="112" width="160" height="52" rx="16" fill="#263849" opacity=".15"/>
+<rect x="160" y="105" width="160" height="52" rx="16" fill="#e6a647" stroke="white" stroke-width="4"/>
+<text x="240" y="139.333333333333" font-family="Arial" font-weight="bold" font-size="25" text-anchor="middle" fill="white">let</text><rect x="160" y="177" width="160" height="52" rx="16" fill="#263849" opacity=".15"/>
+<rect x="160" y="170" width="160" height="52" rx="16" fill="#e98665" stroke="white" stroke-width="4"/>
+<text x="240" y="204.333333333333" font-family="Arial" font-weight="bold" font-size="25" text-anchor="middle" fill="white">have</text><rect x="160" y="242" width="160" height="52" rx="16" fill="#263849" opacity=".15"/>
+<rect x="160" y="235" width="160" height="52" rx="16" fill="#529bd4" stroke="white" stroke-width="4"/>
+<text x="240" y="269.333333333333" font-family="Arial" font-weight="bold" font-size="25" text-anchor="middle" fill="white">get</text>
+</svg>

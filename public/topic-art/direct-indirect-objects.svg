@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#f9e8d7"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<g transform="translate(100 95)" stroke-linecap="round">
+<path d="M-16 100 L-25 155 M16 100 L25 155" stroke="#40536b" stroke-width="18"/>
+<path d="M-27 52 L-48 95 M27 52 L48 95" stroke="#e6b58c" stroke-width="14"/>
+<rect x="-32" y="35" width="64" height="78" rx="20" fill="#8c75cc"/>
+<circle r="33" fill="#efc39b"/>
+<path d="M-32 -5 Q-38 -45 0 -38 Q38 -38 32 -5 Q10 -30 -32 -5" fill="#594538"/>
+<circle cx="-11" cy="3" r="3.5" fill="#40352e"/>
+<circle cx="11" cy="3" r="3.5" fill="#40352e"/>
+<path d="M-10 15 Q0 24 10 15" fill="none" stroke="#8b5344" stroke-width="3"/>
+</g><g transform="translate(380 95)" stroke-linecap="round">
+<path d="M-16 100 L-25 155 M16 100 L25 155" stroke="#40536b" stroke-width="18"/>
+<path d="M-27 52 L-48 95 M27 52 L48 95" stroke="#e6b58c" stroke-width="14"/>
+<rect x="-32" y="35" width="64" height="78" rx="20" fill="#529bd4"/>
+<circle r="33" fill="#efc39b"/>
+<path d="M-32 -5 Q-38 -45 0 -38 Q38 -38 32 -5 Q10 -30 -32 -5" fill="#594538"/>
+<circle cx="-11" cy="3" r="3.5" fill="#40352e"/>
+<circle cx="11" cy="3" r="3.5" fill="#40352e"/>
+<path d="M-10 15 Q0 24 10 15" fill="none" stroke="#8b5344" stroke-width="3"/>
+</g><rect x="192" y="115" width="96" height="85" rx="8" fill="#e8b54d"/><rect x="185" y="110" width="110" height="24" rx="5" fill="#f1cc69"/><path d="M240 110 V200" stroke="#e87367" stroke-width="15"/><path d="M240 110 Q195 60 205 100 Q215 115 240 110 Q285 60 275 100 Q265 115 240 110" fill="#e87367"/><rect x="120" y="267" width="240" height="42" rx="16" fill="#263849" opacity=".15"/>
+<rect x="120" y="260" width="240" height="42" rx="16" fill="#56ad80" stroke="white" stroke-width="4"/>
+<text x="240" y="289" font-family="Arial" font-weight="bold" font-size="24" text-anchor="middle" fill="white">Give a gift</text>
+</svg>

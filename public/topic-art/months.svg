@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#eae5fa"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<rect x="20" y="27" width="105" height="82" rx="16" fill="#263849" opacity=".15"/>
+<rect x="20" y="20" width="105" height="82" rx="16" fill="#529bd4" stroke="white" stroke-width="4"/>
+<text x="72.5" y="68.66666666666667" font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle" fill="white">Jan</text><rect x="135" y="27" width="105" height="82" rx="16" fill="#263849" opacity=".15"/>
+<rect x="135" y="20" width="105" height="82" rx="16" fill="#56ad80" stroke="white" stroke-width="4"/>
+<text x="187.5" y="68.6666666666667" font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle" fill="white">Feb</text><rect x="250" y="27" width="105" height="82" rx="16" fill="#263849" opacity=".15"/>
+<rect x="250" y="20" width="105" height="82" rx="16" fill="#e6a647" stroke="white" stroke-width="4"/>
+<text x="302.5" y="68.6666666666667" font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle" fill="white">Mar</text><rect x="365" y="27" width="105" height="82" rx="16" fill="#263849" opacity=".15"/>
+<rect x="365" y="20" width="105" height="82" rx="16" fill="#8c75cc" stroke="white" stroke-width="4"/>
+<text x="417.5" y="68.6666666666667" font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle" fill="white">Apr</text><rect x="20" y="127" width="105" height="82" rx="16" fill="#263849" opacity=".15"/>
+<rect x="20" y="120" width="105" height="82" rx="16" fill="#529bd4" stroke="white" stroke-width="4"/>
+<text x="72.5" y="168.66666666666667" font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle" fill="white">May</text><rect x="135" y="127" width="105" height="82" rx="16" fill="#263849" opacity=".15"/>
+<rect x="135" y="120" width="105" height="82" rx="16" fill="#56ad80" stroke="white" stroke-width="4"/>
+<text x="187.5" y="168.666666666667" font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle" fill="white">Jun</text><rect x="250" y="127" width="105" height="82" rx="16" fill="#263849" opacity=".15"/>
+<rect x="250" y="120" width="105" height="82" rx="16" fill="#e6a647" stroke="white" stroke-width="4"/>
+<text x="302.5" y="168.666666666667" font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle" fill="white">Jul</text><rect x="365" y="127" width="105" height="82" rx="16" fill="#263849" opacity=".15"/>
+<rect x="365" y="120" width="105" height="82" rx="16" fill="#8c75cc" stroke="white" stroke-width="4"/>
+<text x="417.5" y="168.666666666667" font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle" fill="white">Aug</text><rect x="20" y="227" width="105" height="82" rx="16" fill="#263849" opacity=".15"/>
+<rect x="20" y="220" width="105" height="82" rx="16" fill="#529bd4" stroke="white" stroke-width="4"/>
+<text x="72.5" y="268.66666666666667" font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle" fill="white">Sep</text><rect x="135" y="227" width="105" height="82" rx="16" fill="#263849" opacity=".15"/>
+<rect x="135" y="220" width="105" height="82" rx="16" fill="#56ad80" stroke="white" stroke-width="4"/>
+<text x="187.5" y="268.666666666667" font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle" fill="white">Oct</text><rect x="250" y="227" width="105" height="82" rx="16" fill="#263849" opacity=".15"/>
+<rect x="250" y="220" width="105" height="82" rx="16" fill="#e6a647" stroke="white" stroke-width="4"/>
+<text x="302.5" y="268.666666666667" font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle" fill="white">Nov</text><rect x="365" y="227" width="105" height="82" rx="16" fill="#263849" opacity=".15"/>
+<rect x="365" y="220" width="105" height="82" rx="16" fill="#8c75cc" stroke="white" stroke-width="4"/>
+<text x="417.5" y="268.666666666667" font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle" fill="white">Dec</text>
+</svg>

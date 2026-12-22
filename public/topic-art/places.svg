@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#e0eef7"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<rect y="240" width="480" height="80" fill="#82909e"/>
+<path d="M0 280 H480" stroke="white" stroke-width="5" stroke-dasharray="25 15"/>
+<rect x="25" y="100" width="125" height="140" rx="5" fill="#e9c17e"/>
+<path d="M15 105 L87 40 L160 105Z" fill="#d87560"/>
+<rect x="65" y="175" width="45" height="65" fill="#9b795a"/>
+<rect x="180" y="65" width="125" height="175" rx="5" fill="#f7fafc"/>
+<path d="M242 80 V130 M217 105 H267" stroke="#e96a65" stroke-width="15"/>
+<rect x="220" y="175" width="45" height="65" fill="#91bdd5"/>
+<rect x="335" y="100" width="125" height="140" rx="5" fill="#92c3dc"/>
+<rect x="330" y="100" width="135" height="30" fill="#e98665"/>
+<rect x="350" y="145" width="95" height="60" fill="#dff5ff"/>
+<g font-family="Arial" font-weight="bold" font-size="18" text-anchor="middle" fill="#354b64">
+<text x="87" y="155">SCHOOL</text>
+<text x="242" y="155">HOSPITAL</text>
+<text x="397" y="95">SHOP</text>
+</g>
+</svg>

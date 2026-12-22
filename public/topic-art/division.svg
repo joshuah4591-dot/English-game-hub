@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#e2f2e5"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<rect x="55" y="42" width="370" height="80" rx="16" fill="#263849" opacity=".15"/>
+<rect x="55" y="35" width="370" height="80" rx="16" fill="#529bd4" stroke="white" stroke-width="4"/>
+<text x="240" y="89.6666666666667" font-family="Arial" font-weight="bold" font-size="44" text-anchor="middle" fill="white">12 / 3 = 4</text><rect x='25' y='145' width='135' height='140' rx='18' fill='white' stroke='#a9d2bb' stroke-width='4'/><circle cx='65' cy='185' r='18' fill='#56ad80'/><circle cx='120' cy='185' r='18' fill='#56ad80'/><circle cx='65' cy='245' r='18' fill='#56ad80'/><circle cx='120' cy='245' r='18' fill='#56ad80'/><rect x='180' y='145' width='135' height='140' rx='18' fill='white' stroke='#a9d2bb' stroke-width='4'/><circle cx='220' cy='185' r='18' fill='#56ad80'/><circle cx='275' cy='185' r='18' fill='#56ad80'/><circle cx='220' cy='245' r='18' fill='#56ad80'/><circle cx='275' cy='245' r='18' fill='#56ad80'/><rect x='335' y='145' width='135' height='140' rx='18' fill='white' stroke='#a9d2bb' stroke-width='4'/><circle cx='375' cy='185' r='18' fill='#56ad80'/><circle cx='430' cy='185' r='18' fill='#56ad80'/><circle cx='375' cy='245' r='18' fill='#56ad80'/><circle cx='430' cy='245' r='18' fill='#56ad80'/>
+</svg>

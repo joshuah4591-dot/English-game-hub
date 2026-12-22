@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#c9eaff"/>
+<circle cx="320" cy="180" r="160" fill="#e9f7ff"/>
+<circle cx="320" cy="190" r="145" fill="#7099bd" opacity=".3"/>
+<circle cx="320" cy="180" r="145"
+ fill="#f3bd4e" stroke="#d79a2d" stroke-width="5"/>
+<circle cx="320" cy="180" r="130" fill="#fffdf6"/>
+<g font-family="Arial" font-weight="bold"
+ font-size="25" fill="#354f70" text-anchor="middle">
+ <text x='372' y='97'>1</text><text x='411' y='136'>2</text><text x='425' y='188'>3</text><text x='411' y='240'>4</text><text x='372' y='279'>5</text><text x='320' y='293'>6</text><text x='268' y='279'>7</text><text x='229' y='241'>8</text><text x='215' y='188'>9</text><text x='229' y='136'>10</text><text x='267' y='97'>11</text><text x='320' y='83'>12</text>
+</g>
+<path d="M320 180 L377 187"
+ stroke="#354f70" stroke-width="14" stroke-linecap="round"/>
+<path d="M320 180 L320 89"
+ stroke="#4c9edb" stroke-width="9" stroke-linecap="round"/>
+<circle cx="320" cy="180" r="10" fill="#ed8260"/>
+<g fill="#ffce62">
+ <path d="M105 75 L114 97 L138 105 L114 113
+ L105 137 L96 113 L72 105 L96 97Z"/>
+ <path d="M535 215 L544 237 L568 245 L544 253
+ L535 277 L526 253 L502 245 L526 237Z"/>
+</g></svg>

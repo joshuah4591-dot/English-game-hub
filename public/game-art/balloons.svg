@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#e8dcff"/>
+<circle cx="320" cy="170" r="145" fill="#f8efff"/>
+<path d="M0 0 L80 0 L0 80Z M640 0 H560 L640 80Z"
+ fill="#a68adb"/>
+<path d="M0 310 Q320 265 640 310 V360 H0Z"
+ fill="#c3a9ed"/>
+<g stroke="#806d9f" stroke-width="3" fill="none">
+ <path d="M120 210 Q150 260 125 350"/>
+ <path d="M260 180 Q220 260 260 350"/>
+ <path d="M400 210 Q440 280 410 350"/>
+ <path d="M535 165 Q500 250 540 350"/>
+</g>
+<g>
+ <ellipse cx="120" cy="140" rx="73" ry="86" fill="#f06b73"/>
+ <ellipse cx="260" cy="105" rx="76" ry="88" fill="#4aa8e7"/>
+ <ellipse cx="400" cy="140" rx="75" ry="88" fill="#f3bd43"/>
+ <ellipse cx="535" cy="95" rx="67" ry="82" fill="#65bd86"/>
+ <g fill="white" opacity=".35">
+  <ellipse cx="95" cy="105" rx="17" ry="28"/>
+  <ellipse cx="235" cy="70" rx="17" ry="28"/>
+  <ellipse cx="375" cy="105" rx="17" ry="28"/>
+  <ellipse cx="515" cy="60" rx="15" ry="25"/>
+ </g>
+</g>
+<g font-family="Arial" font-weight="bold"
+ font-size="56" fill="white" text-anchor="middle">
+ <text x="120" y="160">A</text>
+ <text x="260" y="125">B</text>
+ <text x="400" y="160">C</text>
+ <text x="535" y="115">D</text>
+</g>
+<path d="M325 205 L340 237 L376 222 L364 258
+ L400 275 L363 287 L373 325 L340 308
+ L320 340 L304 308 L268 323 L280 286
+ L244 270 L281 254 L269 220 L305 237Z"
+ fill="#ffdf65" stroke="white" stroke-width="6"/>
+<text x="322" y="285" text-anchor="middle"
+ font-family="Arial" font-weight="bold"
+ font-size="32" fill="#a15b26">POP!</text></svg>

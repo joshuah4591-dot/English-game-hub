@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#e9e0fa"/>
+<circle cx="240" cy="160" r="145" fill="white" opacity=".22"/>
+<rect x="45" y="42" width="390" height="60" rx="16" fill="#263849" opacity=".15"/>
+<rect x="45" y="35" width="390" height="60" rx="16" fill="#8c75cc" stroke="white" stroke-width="4"/>
+<text x="240" y="74" font-family="Arial" font-weight="bold" font-size="27" text-anchor="middle" fill="white">YESTERDAY</text><rect x="30" y="142" width="155" height="90" rx="16" fill="#263849" opacity=".15"/>
+<rect x="30" y="135" width="155" height="90" rx="16" fill="#55a5d5" stroke="white" stroke-width="4"/>
+<text x="107.5" y="192.666666666667" font-family="Arial" font-weight="bold" font-size="38" text-anchor="middle" fill="white">go</text><rect x="295" y="142" width="155" height="90" rx="16" fill="#263849" opacity=".15"/>
+<rect x="295" y="135" width="155" height="90" rx="16" fill="#58ad78" stroke="white" stroke-width="4"/>
+<text x="372.5" y="192.666666666667" font-family="Arial" font-weight="bold" font-size="38" text-anchor="middle" fill="white">went</text><path d="M200 180 H275 L255 160 M275 180 L255 200" fill="none" stroke="#43536b" stroke-width="9" stroke-linecap="round"/>
+</svg>
