@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="640" height="360" viewBox="0 0 640 360">
+
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop offset="0" stop-color="#dcfce7"/>
+      <stop offset="1" stop-color="#99f6e4"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="360" rx="24" fill="url(#bg)"/>
+
+  <circle cx="65" cy="50" r="100" fill="#ffffff" opacity=".25"/>
+  <circle cx="590" cy="320" r="120" fill="#ffffff" opacity=".25"/>
+
+  <g transform="translate(75 38) rotate(-5 245 45)">
+    <rect width="490" height="90" rx="12"
+          fill="#facc15" stroke="#ca8a04" stroke-width="5"/>
+
+    <path d="M20 0V38 M65 0V22 M110 0V38
+             M155 0V22 M200 0V38 M245 0V22
+             M290 0V38 M335 0V22 M380 0V38
+             M425 0V22 M470 0V38"
+          stroke="#713f12" stroke-width="4"/>
+
+    <g font-family="Arial,sans-serif"
+       font-size="19" font-weight="bold"
+       text-anchor="middle" fill="#713f12">
+      <text x="20" y="65">0</text>
+      <text x="110" y="65">20</text>
+      <text x="200" y="65">40</text>
+      <text x="290" y="65">60</text>
+      <text x="380" y="65">80</text>
+      <text x="465" y="65">100</text>
+    </g>
+  </g>
+
+  <rect x="48" y="157" width="230" height="100"
+        rx="20" fill="white" stroke="#16a34a" stroke-width="4"/>
+
+  <rect x="362" y="157" width="230" height="100"
+        rx="20" fill="white" stroke="#16a34a" stroke-width="4"/>
+
+  <g font-family="Arial,sans-serif"
+     font-weight="bold" text-anchor="middle" fill="#14532d">
+
+    <text x="163" y="222" font-size="49">1 m</text>
+    <text x="320" y="224" font-size="48">=</text>
+    <text x="477" y="220" font-size="39">100 cm</text>
+
+    <text x="320" y="315" font-size="29">
+      METRES &amp; CENTIMETRES
+    </text>
+
+  </g>
+</svg>

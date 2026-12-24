@@ -119,6 +119,10 @@ export const topicArtwork = {
                         "id":  "percentages",
                         "description":  "Explore percentages and their values."
                     },
+    "Length - m and cm Conversions": {
+        "id": "metres-centimetres",
+        "description": "Convert metres and centimetres using whole numbers, decimals and mixed units."
+    },
     "Length - cm and mm Conversions":  {
                                            "id":  "length",
                                            "description":  "Convert centimetres and millimetres."

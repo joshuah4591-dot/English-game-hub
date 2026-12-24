@@ -1389,6 +1389,7 @@ export default function App() {
     'Division with Fractions': 'dividingFractions',
     'Percentages': 'percentages',
     'Length - cm and mm Conversions': 'lengthConversions',
+    'Length - m and cm Conversions': 'metreConversions',
     'Reading Analog Clocks': 'readingClocks',
     'AM and PM': 'amPm',
     '2D Shapes - Size and Comparison': 'shapeSizeComparison',
@@ -2854,6 +2855,25 @@ if (page === 'calendar') {
     <button
       className="play-button"
       onClick={() => startGame('lengthConversions')}
+    >
+      Play now
+    </button>
+  </article>
+)}
+
+{selectedTopic === 'Length - m and cm Conversions' && (
+  <article className="game-card">
+    <div className="game-thumbnail"><img src="/game-art/snakes.svg" alt="" loading="lazy" width="640" height="360" /></div>
+    <span className="game-category">MATHEMATICS</span>
+    <h3>Snakes &amp; Ladders</h3>
+    <h4>Length - m and cm Conversions</h4>
+    <p>
+      Convert metres and centimetres using
+      whole numbers, decimals and mixed units.
+    </p>
+    <button
+      className="play-button"
+      onClick={() => startGame('metreConversions')}
     >
       Play now
     </button>

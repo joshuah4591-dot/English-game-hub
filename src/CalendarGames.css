@@ -2534,3 +2534,58 @@ body:has(.cg-ready-overlay) {
 .cg-classroom-mode .cg-classroom-race-layout > :not(.cg-feedback):not(.cg-classroom-timer) {
   grid-column: 1 / -1;
 }
+
+
+/* ==========================================
+   RACING SUDDEN DEATH
+   ========================================== */
+
+.cg-race-game .cg-sudden-death-banner {
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  width: 100%;
+  background: linear-gradient(135deg, #991b1b, #dc2626);
+  color: white;
+  border: 4px solid #facc15;
+  border-radius: 18px;
+  padding: 14px 18px;
+  margin: 0 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 24px;
+  text-align: center;
+  box-shadow: 0 4px 18px #dc262633;
+}
+
+.cg-sudden-death-banner strong {
+  font-size: clamp(26px, 4vw, 44px);
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.cg-sudden-death-banner span {
+  font-size: clamp(20px, 2.5vw, 30px);
+  font-weight: 800;
+}
+
+.cg-sudden-death-banner small {
+  font-size: clamp(16px, 2vw, 24px);
+  font-weight: 700;
+}
+
+.cg-race-game .cg-race-eliminated {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.cg-classroom-mode .cg-race-game .cg-sudden-death-banner {
+  padding: 8px 16px;
+  margin: 0;
+}
+
+.cg-classroom-mode .cg-race-game:has(.cg-sudden-death-banner) {
+  --race-road-height: clamp(52px, 7vh, 85px);
+  --race-car-size: clamp(35px, 5vh, 60px);
+}

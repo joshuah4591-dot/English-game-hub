@@ -20,8 +20,8 @@ function escapeHTML(value) {
 
 const entries = Object.entries(topicArtwork)
 
-if (entries.length !== 35) {
-  throw new Error('Expected 35 existing topics.')
+if (entries.length !== 36) {
+  throw new Error('Expected 36 existing topics.')
 }
 
 const ids = entries.map(([, item]) => item.id)

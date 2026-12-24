@@ -1,4 +1,10 @@
 export const lengthTopics = {
+  metreConversions: {
+    title: 'Length - m and cm Conversions',
+    icon: '📏',
+    type: 'length',
+    items: ['Metres and Centimetres']
+  },
   lengthConversions: {
     title: 'Length - cm and mm Conversions',
     icon: '📏',
@@ -8,7 +14,7 @@ export const lengthTopics = {
 }
 
 export function isLengthTopic(id) {
-  return id === 'lengthConversions'
+  return id === 'lengthConversions' || id === 'metreConversions'
 }
 
 function shuffle(items) {
@@ -191,6 +197,10 @@ export function makeLengthQuestions(
   id,
   difficulty = 'mixed'
 ) {
+  if (id === 'metreConversions') {
+    return makeMetreQuestions(difficulty)
+  }
+
   if (!isLengthTopic(id)) return []
 
   if (difficulty === 'easy') {
@@ -247,6 +257,10 @@ export function makeLengthMemory(
   id,
   difficulty = 'mixed'
 ) {
+  if (id === 'metreConversions') {
+    return makeMetreMemory(difficulty)
+  }
+
   if (!isLengthTopic(id)) return []
 
   const values = shuffle(
@@ -381,4 +395,268 @@ export function makeLengthTrain(
       answer: ordered.map(item => item.id)
     }
   })
+}
+
+// ==========================================
+// METRES AND CENTIMETRES
+// ==========================================
+
+function metresFromCm(cm) {
+  return String(Number((cm / 100).toFixed(2)))
+}
+
+function mixedMetres(cm) {
+  return `${Math.floor(cm / 100)} m ${cm % 100} cm`
+}
+
+function metreQuestion(prompt, answer, alternatives, difficulty) {
+  const choices = [...new Set([answer, ...alternatives])]
+
+  if (choices.length < 4) {
+    throw new Error(`Not enough unique answers: ${prompt}`)
+  }
+
+  return {
+    prompt,
+    answer,
+    choices: shuffle([answer, ...choices.slice(1, 4)]),
+    difficulty,
+    picture: null
+  }
+}
+
+// EASY: WHOLE NUMBER CONVERSIONS
+
+function makeEasyMetreQuestions() {
+  const questions = []
+
+  for (let m = 1; m <= 100; m++) {
+    const cm = m * 100
+
+    questions.push(
+      metreQuestion(
+        `${m} m = ? cm`,
+        `${cm} cm`,
+        [
+          `${m * 10} cm`,
+          `${m * 1000} cm`,
+          `${cm + 100} cm`
+        ],
+        'easy'
+      )
+    )
+
+    questions.push(
+      metreQuestion(
+        `${cm} cm = ? m`,
+        `${m} m`,
+        [
+          `${m * 10} m`,
+          `${m * 100} m`,
+          `${m + 1} m`
+        ],
+        'easy'
+      )
+    )
+  }
+
+  return shuffle(questions)
+}
+
+// MEDIUM: DECIMAL CONVERSIONS
+
+function makeMediumMetreQuestions() {
+  const questions = []
+
+  for (let i = 1; i <= 200; i++) {
+    const whole = Math.floor((i - 1) / 4)
+    const extra = ((i * 17) % 99) + 1
+    const cm = whole * 100 + extra
+    const m = metresFromCm(cm)
+
+    questions.push(
+      metreQuestion(
+        `${cm} cm = ? m`,
+        `${m} m`,
+        [
+          `${Number((cm / 10).toFixed(2))} m`,
+          `${Number((cm / 1000).toFixed(3))} m`,
+          `${metresFromCm(cm + 100)} m`
+        ],
+        'medium'
+      )
+    )
+
+    questions.push(
+      metreQuestion(
+        `${m} m = ? cm`,
+        `${cm} cm`,
+        [
+          `${cm * 10} cm`,
+          `${cm / 10} cm`,
+          `${cm + 100} cm`
+        ],
+        'medium'
+      )
+    )
+  }
+
+  return shuffle(questions)
+}
+
+// HARD: MIXED UNITS
+
+function makeHardMetreQuestions() {
+  const questions = []
+
+  for (let i = 1; i <= 150; i++) {
+    const m = ((i * 7) % 50) + 1
+    const extra = ((i * 13) % 350) + 1
+    const total = m * 100 + extra
+
+    questions.push(
+      metreQuestion(
+        `${m} m ${extra} cm = ? m`,
+        `${metresFromCm(total)} m`,
+        [
+          `${metresFromCm(total + 100)} m`,
+          `${metresFromCm(m * 100 + extra * 10)} m`,
+          `${metresFromCm(total + 10)} m`
+        ],
+        'hard'
+      )
+    )
+
+    questions.push(
+      metreQuestion(
+        `${m} m ${extra} cm = ? cm`,
+        `${total} cm`,
+        [
+          `${m * 10 + extra} cm`,
+          `${total + 100} cm`,
+          `${total + 10} cm`
+        ],
+        'hard'
+      )
+    )
+
+    questions.push(
+      metreQuestion(
+        `${total} cm = ? m ? cm`,
+        mixedMetres(total),
+        [
+          mixedMetres(total + 100),
+          mixedMetres(total + 10),
+          mixedMetres(total + 1)
+        ],
+        'hard'
+      )
+    )
+
+    questions.push(
+      metreQuestion(
+        `${metresFromCm(total)} m = ? m ? cm`,
+        mixedMetres(total),
+        [
+          mixedMetres(total + 100),
+          mixedMetres(total + 10),
+          mixedMetres(total + 1)
+        ],
+        'hard'
+      )
+    )
+  }
+
+  return shuffle(questions)
+}
+
+// SELECT DIFFICULTY
+
+export function makeMetreQuestions(difficulty = 'mixed') {
+  if (difficulty === 'easy') {
+    return makeEasyMetreQuestions()
+  }
+
+  if (difficulty === 'medium') {
+    return makeMediumMetreQuestions()
+  }
+
+  if (difficulty === 'hard') {
+    return makeHardMetreQuestions()
+  }
+
+  return shuffle([
+    ...makeEasyMetreQuestions().slice(0, 80),
+    ...makeMediumMetreQuestions().slice(0, 80),
+    ...makeHardMetreQuestions().slice(0, 80)
+  ])
+}
+
+
+// ==========================================
+// METRES AND CENTIMETRES MEMORY MATCH
+// ==========================================
+
+export function makeMetreMemory(difficulty = 'mixed') {
+  const values = shuffle(range(2, 50)).slice(0, 15)
+  const cards = []
+
+  values.forEach((m, i) => {
+    const level = difficulty === 'mixed'
+      ? ['easy', 'medium', 'hard'][i % 3]
+      : difficulty
+
+    let first
+    let second
+
+    if (level === 'easy') {
+      first = `${m} m`
+      second = `${m * 100} cm`
+    } else if (level === 'medium') {
+      const extra = ((i * 17) % 99) + 1
+      const total = m * 100 + extra
+
+      first = `${metresFromCm(total)} m`
+      second = `${total} cm`
+    } else {
+      const extra = 101 + ((i * 19) % 190)
+      const total = m * 100 + extra
+
+      first = `${m} m ${extra} cm`
+      second = `${metresFromCm(total)} m`
+    }
+
+    cards.push({
+      id: `metre-a-${i}`,
+      pair: i,
+      text: first,
+      isPicture: false
+    })
+
+    cards.push({
+      id: `metre-b-${i}`,
+      pair: i,
+      text: second,
+      isPicture: false
+    })
+  })
+
+  // Avoid equivalent values belonging to different pairs.
+  const totals = new Set()
+
+  for (let i = 0; i < cards.length; i += 2) {
+    const text = cards[i].text
+    const match = text.match(/^(\d+(?:\.\d+)?) m(?: (\d+) cm)?$/)
+
+    const total = Math.round(Number(match[1]) * 100)
+      + Number(match[2] || 0)
+
+    if (totals.has(total)) {
+      return makeMetreMemory(difficulty)
+    }
+
+    totals.add(total)
+  }
+
+  return shuffle(cards)
 }

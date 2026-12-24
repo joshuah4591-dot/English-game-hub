@@ -881,6 +881,12 @@ function RaceGame({
   const [selected, setSelected] = useState(null)
   const [winner, setWinner] = useState(null)
 
+  const [suddenTeams, setSuddenTeams] = useState([])
+  const [suddenCorrect, setSuddenCorrect] = useState([])
+  const [suddenRound, setSuddenRound] = useState(0)
+
+  const suddenDeath = suddenTeams.length > 0
+
   const [feedback, setFeedback] = useState(
     'Ready to race?'
   )
@@ -938,11 +944,28 @@ function RaceGame({
     setTurn(0)
     setSelected(null)
     setWinner(null)
+    setSuddenTeams([])
+    setSuddenCorrect([])
+    setSuddenRound(0)
     setStarted(true)
 
     setFeedback(
       'Team 1, answer the question!'
     )
+  }
+
+  function declareWinner(team) {
+    stopAudio()
+    playVictorySound()
+    setWinner(team)
+  }
+
+  function advanceTurn(next, message) {
+    setTurn(next)
+    setIndex(previous => previous + 1)
+    setSelected(null)
+    setFeedback(message)
+    locked.current = false
   }
 
   function answer(choice) {
@@ -955,65 +978,146 @@ function RaceGame({
     ) return
 
     locked.current = true
-
     setSelected(choice)
 
-    const correct =
-      choice === question.answer
-
-    let destination = positions[turn]
+    const correct = choice === question.answer
 
     resumeAmbience()
     playAnswerSound(correct, 'race')
 
+    // SUDDEN DEATH
+
+    if (suddenDeath) {
+      const correctTeams = correct
+        ? [...suddenCorrect, turn]
+        : suddenCorrect
+
+      setSuddenCorrect(correctTeams)
+
+      setFeedback(
+        correct
+          ? `Correct! Team ${turn + 1} stays in contention!`
+          : `Incorrect! The answer is ${question.answer}.`
+      )
+
+      timer.current = setTimeout(() => {
+        const currentPlace = suddenTeams.indexOf(turn)
+
+        // Every contender gets a question before elimination.
+
+        if (currentPlace < suddenTeams.length - 1) {
+          const next = suddenTeams[currentPlace + 1]
+
+          advanceTurn(
+            next,
+            `Sudden Death - Team ${next + 1}, your turn!`
+          )
+
+          return
+        }
+
+        // If everyone is wrong, repeat with all contenders.
+
+        const survivors = correctTeams.length > 0
+          ? correctTeams
+          : suddenTeams
+
+        if (survivors.length === 1) {
+          setSuddenTeams(survivors)
+          declareWinner(survivors[0])
+          return
+        }
+
+        setSuddenTeams(survivors)
+        setSuddenCorrect([])
+        setSuddenRound(previous => previous + 1)
+
+        const next = survivors[0]
+
+        advanceTurn(
+          next,
+          `Sudden Death continues! Team ${next + 1}, your turn!`
+        )
+      }, 1500)
+
+      return
+    }
+
+    // NORMAL RACE
+
+    let destination = positions[turn]
+
     if (correct) {
-      const boost =
-        (index + 1) % 5 === 0
+      const boost = (index + 1) % 5 === 0
 
       destination = Math.min(
         100,
         positions[turn] + (boost ? 25 : 15)
       )
 
-      setPositions(previous =>
-        previous.map((position, i) =>
-          i === turn
-            ? destination
-            : position
-        )
-      )
-
       setFeedback(
-        boost
-          ? '🚀 Correct! SUPER BOOST!'
-          : '🎉 Correct! Move forward!'
+        destination >= 100
+          ? `Team ${turn + 1} reached the finish! Complete the round!`
+          : boost
+            ? 'Correct! SUPER BOOST!'
+            : 'Correct! Move forward!'
       )
     } else {
       setFeedback(
-        `❌ The answer is ${question.answer}.`
+        `Incorrect! The answer is ${question.answer}.`
       )
     }
 
+    const updatedPositions = positions.map(
+      (position, i) => i === turn ? destination : position
+    )
+
+    setPositions(updatedPositions)
+
     timer.current = setTimeout(() => {
-      if (destination >= 100) {
-        stopAudio()
-        playVictorySound()
-        setWinner(turn)
+
+      // Allow the remaining teams to complete this round.
+
+      if (turn < teamCount - 1) {
+        const next = turn + 1
+
+        advanceTurn(
+          next,
+          `Team ${next + 1}, your turn!`
+        )
+
         return
       }
 
-      const next =
-        (turn + 1) % teamCount
+      // Check for winners only at the end of a full round.
 
-      setTurn(next)
-      setIndex(previous => previous + 1)
-      setSelected(null)
+      const finishers = updatedPositions
+        .map((position, i) => position >= 100 ? i : -1)
+        .filter(i => i !== -1)
 
-      setFeedback(
-        `Team ${next + 1}, your turn!`
-      )
+      if (finishers.length === 1) {
+        declareWinner(finishers[0])
+        return
+      }
 
-      locked.current = false
+      if (finishers.length > 1) {
+        setSuddenTeams(finishers)
+        setSuddenCorrect([])
+        setSuddenRound(1)
+
+        const next = finishers[0]
+
+        advanceTurn(
+          next,
+          `SUDDEN DEATH! Team ${next + 1}, your turn!`
+        )
+
+        return
+      }
+
+      // Nobody has finished. Start another normal round.
+
+      advanceTurn(0, 'Team 1, your turn!')
     }, 1500)
   }
 
@@ -1057,6 +1161,18 @@ function RaceGame({
       data-teams={positions.length}
     >
 
+      {suddenDeath && (
+        <div className="cg-sudden-death-banner" role="status">
+          <strong>SUDDEN DEATH!</strong>
+
+          <span>Round {suddenRound}</span>
+
+          <small>
+            {suddenTeams.map(team => `Team ${team + 1}`).join(' vs ')}
+          </small>
+        </div>
+      )}
+
       <div className="cg-race-track">
 
         {positions.map((position, i) => (
@@ -1066,12 +1182,23 @@ function RaceGame({
               turn === i
                 ? 'cg-current-lane'
                 : ''
+            } ${
+              suddenDeath && !suddenTeams.includes(i)
+                ? 'cg-race-eliminated'
+                : ''
             }`}
           >
 
             <div className="cg-team-label">
               Team {i + 1}
               {turn === i ? ' ⭐' : ''}
+              {suddenDeath
+                ? suddenTeams.includes(i)
+                  ? ' - Contender'
+                  : ' - Eliminated'
+                : position >= 100
+                  ? ' - Finished'
+                  : ''}
             </div>
 
             <div className="cg-road">
@@ -1143,7 +1270,11 @@ function RaceGame({
       {winner !== null && (
         <GameCelebration
           title={`Team ${winner + 1} Wins!`}
-          message="You reached the finish line!"
+          message={
+            suddenDeath
+              ? "You won the sudden-death challenge!"
+              : "You reached the finish line!"
+          }
           onRestart={restart}
           onBack={onBack}
         />
@@ -2528,6 +2659,19 @@ function VisualOrderingTrain({
 }
 
 function TrainGame(props) {
+  if (props.topicId === 'metreConversions') {
+    return (
+      <div className="cg-setup">
+        <h2>Metres and Centimetres</h2>
+        <p>
+          Please choose Racing, Balloon Pop,
+          Treasure Hunt, Whack-a-Mole or Memory Match
+          to practise length conversions.
+        </p>
+      </div>
+    )
+  }
+
   if (isAmPmTopic(props.topicId) || isClockTopic(props.topicId) || isLengthTopic(props.topicId) || isPercentageTopic(props.topicId) || isFractionTopic(props.topicId) || isShapeSizeTopic(props.topicId)) {
     return <VisualOrderingTrain {...props} />
   }
@@ -3412,7 +3556,11 @@ export function CalendarGameCards({
         )
         .flatMap(
         ([topicId, topic]) =>
-          gameFormats.map(format => (
+          gameFormats
+            .filter(format =>
+              topicId !== 'metreConversions' || format.id !== 'train'
+            )
+            .map(format => (
 
             <article
               className="game-card"
@@ -3719,6 +3867,10 @@ export default function CalendarGames({
   }
 
   function changeGame(newGame) {
+    if (topicId === 'metreConversions' && newGame === 'train') {
+      return
+    }
+
     if (newGame === game) return
 
     setGame(newGame)
@@ -3730,6 +3882,10 @@ export default function CalendarGames({
 
   function changeTopic(newTopic) {
     if (newTopic === topicId) return
+
+    if (newTopic === 'metreConversions' && game === 'train') {
+      setGame('race')
+    }
 
     setTopicId(newTopic)
 
@@ -3897,7 +4053,11 @@ export default function CalendarGames({
             value={game}
             onChange={event => changeGame(event.target.value)}
           >
-            {gameFormats.map(item => (
+            {gameFormats
+              .filter(item =>
+                topicId !== 'metreConversions' || item.id !== 'train'
+              )
+              .map(item => (
               <option key={item.id} value={item.id}>
                 {item.icon} {getGameTitle(item, topicId) || item.title}
               </option>

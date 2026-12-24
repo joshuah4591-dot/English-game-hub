@@ -119,6 +119,10 @@ export const topicContent = {
     "Understand percentages as amounts out of one hundred. Explore percentage values and their relationship to fractions.",
     "50 percent is equal to one half."
   ],
+  "Length - m and cm Conversions": [
+    "Practise converting metres and centimetres in interactive mathematics games. Learn that one metre equals 100 centimetres and develop confidence with whole numbers, decimal metres and mixed units.",
+    "5 m = 500 cm. 4239 cm = 42.39 m. 34 m 135 cm = 35.35 m."
+  ],
   "Length - cm and mm Conversions": [
     "Convert between centimetres and millimetres using the relationship between these metric units of length.",
     "5 centimetres equals 50 millimetres."
